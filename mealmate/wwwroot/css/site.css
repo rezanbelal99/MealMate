@@ -1,31 +1,78 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    color: var(--bs-secondary-color);
+    text-align: end;
 }
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    text-align: start;
+}
+
+/* site.css */
+.register-card {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  background: #fff;
+}
+
+.register-left {
+  padding: 48px;
+}
+
+.register-right {
+  padding: 48px;
+  background: linear-gradient(135deg, #19c589 0%, #00d27a 100%);
+  color: white;
+}
+
+.register-right h2 {
+  font-weight: 800;
+  font-size: 36px;
+}
+
+.feature-list {
+  margin-top: 24px;
+}
+
+.form-floating input.form-control {
+  height: calc(2.5rem + 1rem);
+}
+
+/* knapp styling */
+.btn-register {
+  background: linear-gradient(90deg,#32b78a,#1db67a);
+  border: none;
+  color: #fff;
+  border-radius: 12px;
+}
+
+/* små justeringer for ikoner/tekst i høyre panel */
+.register-right .feature {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
 }

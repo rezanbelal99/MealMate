@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "mealmate", "mealmate.csproj", "{0FA207C4-35B5-47AF-A505-3242CB7B7754}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "mealmate", "mealmate.csproj", "{4D23E41D-0B52-4C19-ACCC-5F1BAF428F94}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -8,9 +8,9 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{0FA207C4-35B5-47AF-A505-3242CB7B7754}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0FA207C4-35B5-47AF-A505-3242CB7B7754}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0FA207C4-35B5-47AF-A505-3242CB7B7754}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0FA207C4-35B5-47AF-A505-3242CB7B7754}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4D23E41D-0B52-4C19-ACCC-5F1BAF428F94}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4D23E41D-0B52-4C19-ACCC-5F1BAF428F94}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4D23E41D-0B52-4C19-ACCC-5F1BAF428F94}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4D23E41D-0B52-4C19-ACCC-5F1BAF428F94}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

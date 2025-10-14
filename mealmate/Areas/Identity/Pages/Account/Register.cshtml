@@ -1,0 +1,127 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container py-5">
+    <div class="register-card row no-gutters">
+
+        <!-- Left side: registration form -->
+        <div class="col-md-6 register-left">
+            <div class="mb-4 text-center text-md-start">
+                <h1 class="mt-3">Create Account</h1>
+                <p class="text-muted">Transform your ingredients into delicious meals.</p>
+            </div>
+
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+                    <label asp-for="Input.Email">Email</label>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Password" />
+                    <label asp-for="Input.Password">Password</label>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirm Password" />
+                    <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.FirstName" class="form-control" placeholder="First Name" />
+                    <label asp-for="Input.FirstName">First Name</label>
+                    <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.LastName" class="form-control" placeholder="Last Name" />
+                    <label asp-for="Input.LastName">Last Name</label>
+                    <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.BirthDate" type="date" class="form-control" />
+                    <label asp-for="Input.BirthDate">Birth Date</label>
+                    <span asp-validation-for="Input.BirthDate" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-6 form-floating mb-3">
+                        <input asp-for="Input.Weight" type="number" step="0.1" min="0" class="form-control" placeholder="Weight" />
+                        <label asp-for="Input.Weight">Weight (kg)</label>
+                        <span asp-validation-for="Input.Weight" class="text-danger"></span>
+                    </div>
+                    <div class="col-6 form-floating mb-3">
+                        <input asp-for="Input.Height" type="number" step="0.1" min="0" class="form-control" placeholder="Height" />
+                        <label asp-for="Input.Height">Height (cm)</label>
+                        <span asp-validation-for="Input.Height" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <select asp-for="Input.Gender" class="form-select">
+                        <option value="">Select Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                    <label asp-for="Input.Gender">Gender</label>
+                    <span asp-validation-for="Input.Gender" class="text-danger"></span>
+                </div>
+
+                <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-register">Create Account</button>
+            </form>
+
+            <p class="mt-3 text-center text-muted">
+                Already have an account? <a asp-page="/Account/Login" style="color:green; font-weight:bold;">Sign in</a>
+            </p>
+        </div>
+
+        <!-- Right side: logo and features -->
+        <div class="col-md-6 register-right d-flex flex-column justify-content-center align-items-center text-center">
+            <div class="px-4">
+
+                <!-- Logo: centered, larger, equal margins -->
+                <div class="d-flex justify-content-center align-items-center my-5">
+                    <img src="~/mealmateLogo.jpg"
+                         alt="MealMate"
+                         style="max-height:250px; max-width:250px; object-fit:contain; border-radius:12px;" />
+                </div>
+
+                <h2 class="fw-bold mb-3">Cook Smart with What You Have</h2>
+                <p class="lead mb-5">
+                    Transform your ingredients into delicious meals. Get personalized recipe recommendations based on what's in your fridge!
+                </p>
+
+                <!-- Feature list: centered, larger font, spacing -->
+                <div class="feature-list d-flex flex-column align-items-center gap-1 fs-5">
+                    <div class="feature d-flex align-items-center" style = "gap:0.5rem;">
+                        <span style="font-size:2rem;">🔍</span>
+                        <span>Smart ingredient matching</span>
+                    </div>
+                    <div class="feature d-flex align-items-center" style = "gap:0.5rem;">
+                        <span style="font-size:2rem;">📱</span>
+                        <span>Save favorite recipes</span>
+                    </div>
+                    <div class="feature d-flex align-items-center" style = "gap:0.5rem;">
+                        <span style="font-size:2rem;">⏱️</span>
+                        <span>Quick meal suggestions</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
