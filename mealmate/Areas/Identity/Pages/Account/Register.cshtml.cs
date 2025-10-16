@@ -166,8 +166,7 @@ public class RegisterModel : PageModel
 
                 if (_userManager.Options.SignIn.RequireConfirmedAccount)
                 {
-                    return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
-                }
+                    return RedirectToPage("EmailConfirmation", new { email = Input.Email });                }
                 else
                 {
                     await _signInManager.SignInAsync(user, isPersistent: false);

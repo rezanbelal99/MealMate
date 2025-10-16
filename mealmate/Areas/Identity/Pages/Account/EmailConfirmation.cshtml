@@ -1,0 +1,68 @@
+@page
+@model mealmate.Areas.Identity.Pages.Account.EmailConfirmationModel
+@{
+    ViewData["Title"] = "Verify Your Email";
+}
+
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                        <circle cx="18" cy="18" r="3" fill="#10b981"/>
+                        <path d="m16 18 1 1 2-2" stroke="white" stroke-width="2"/>
+                    </svg>
+                </div>
+                <h2>Verify Your Email</h2>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <p class="text-center mb-3">We've sent a confirmation email to</p>
+                    <p class="text-center text-success fw-bold mb-4">@Model.Email</p>
+
+                    <p class="mb-4">Please check your inbox and click on the confirmation link to activate your account.</p>
+
+                    <div class="d-flex align-items-start mb-2">
+                        <span class="badge bg-success rounded-circle me-3" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">1</span>
+                        <span class="mt-1">Open the email we sent you</span>
+                    </div>
+                    <div class="d-flex align-items-start mb-2">
+                        <span class="badge bg-success rounded-circle me-3" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">2</span>
+                        <span class="mt-1">Click the confirmation link</span>
+                    </div>
+                    <div class="d-flex align-items-start mb-4">
+                        <span class="badge bg-success rounded-circle me-3" style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">3</span>
+                        <span class="mt-1">Start creating delicious meals!</span>
+                    </div>
+
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-success w-100 mb-3">Back to Login</a>
+
+                    @if (Model.DisplayResendButton)
+                    {
+                        <div class="text-center">
+                            <p class="mb-2">Didn't receive the email?</p>
+                            <form method="post" class="d-inline">
+                                <button type="submit" class="btn btn-link text-success p-0">Resend confirmation email</button>
+                            </form>
+                        </div>
+                    }
+
+                    <p class="text-muted text-center small mt-3">
+                        Check your spam folder if you don't see the email in your inbox.
+                    </p>
+                    
+                    @if (!string.IsNullOrEmpty(Model.Message))
+                    {
+                        <div class="alert alert-info mt-3">
+                            @Model.Message
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
