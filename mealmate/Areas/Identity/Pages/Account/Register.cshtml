@@ -4,18 +4,18 @@
     ViewData["Title"] = "Register";
 }
 
-<div class="container py-5">
-    <div class="register-card row no-gutters">
-
-        <!-- Left side: registration form -->
+<div class="register-container">
+    <div class="register-card row g-0">
+        
+        <!-- Left side: Registration Form -->
         <div class="col-md-6 register-left">
-            <div class="mb-4 text-center text-md-start">
-                <h1 class="mt-3">Create Account</h1>
-                <p class="text-muted">Transform your ingredients into delicious meals.</p>
+            <div class="mb-4">
+                <h1>Create Account</h1>
+                <p class="subtitle">Transform your ingredients into delicious meals.</p>
             </div>
 
             <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" novalidate>
-                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
                 <div class="form-floating mb-3">
                     <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
@@ -24,13 +24,13 @@
                 </div>
 
                 <div class="form-floating mb-3">
-                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Password" />
+                    <input asp-for="Input.Password" class="form-control" type="password" autocomplete="new-password" placeholder="Password" />
                     <label asp-for="Input.Password">Password</label>
                     <span asp-validation-for="Input.Password" class="text-danger"></span>
                 </div>
 
                 <div class="form-floating mb-3">
-                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Confirm Password" />
+                    <input asp-for="Input.ConfirmPassword" class="form-control" type="password" autocomplete="new-password" placeholder="Confirm Password" />
                     <label asp-for="Input.ConfirmPassword">Confirm Password</label>
                     <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
                 </div>
@@ -53,25 +53,29 @@
                     <span asp-validation-for="Input.BirthDate" class="text-danger"></span>
                 </div>
 
-                <div class="row">
-                    <div class="col-6 form-floating mb-3">
-                        <input asp-for="Input.Weight" type="number" step="0.1" min="0" class="form-control" placeholder="Weight" />
-                        <label asp-for="Input.Weight">Weight (kg)</label>
-                        <span asp-validation-for="Input.Weight" class="text-danger"></span>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <div class="form-floating">
+                            <input asp-for="Input.Weight" type="number" step="0.1" min="0" class="form-control" placeholder="Weight" />
+                            <label asp-for="Input.Weight">Weight (kg)</label>
+                            <span asp-validation-for="Input.Weight" class="text-danger"></span>
+                        </div>
                     </div>
-                    <div class="col-6 form-floating mb-3">
-                        <input asp-for="Input.Height" type="number" step="0.1" min="0" class="form-control" placeholder="Height" />
-                        <label asp-for="Input.Height">Height (cm)</label>
-                        <span asp-validation-for="Input.Height" class="text-danger"></span>
+                    <div class="col-6">
+                        <div class="form-floating">
+                            <input asp-for="Input.Height" type="number" step="0.1" min="0" class="form-control" placeholder="Height" />
+                            <label asp-for="Input.Height">Height (cm)</label>
+                            <span asp-validation-for="Input.Height" class="text-danger"></span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="form-floating mb-3">
+                <div class="form-floating mb-4">
                     <select asp-for="Input.Gender" class="form-select">
                         <option value="">Select Gender</option>
-                        <option>Male</option>
-                        <option>Female</option>
-                        <option>Other</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
                     </select>
                     <label asp-for="Input.Gender">Gender</label>
                     <span asp-validation-for="Input.Gender" class="text-danger"></span>
@@ -80,39 +84,52 @@
                 <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-register">Create Account</button>
             </form>
 
-            <p class="mt-3 text-center text-muted">
-                Already have an account? <a asp-page="/Account/Login" style="color:green; font-weight:bold;">Sign in</a>
+            <p class="mt-4 text-center text-muted mb-0">
+                Already have an account? <a asp-page="/Account/Login" class="signin-link">Sign in</a>
             </p>
         </div>
 
-        <!-- Right side: logo and features -->
+        <!-- Right side: Branding and Features -->
         <div class="col-md-6 register-right d-flex flex-column justify-content-center align-items-center text-center">
             <div class="px-4">
-
-                <!-- Logo: centered, larger, equal margins -->
-                <div class="d-flex justify-content-center align-items-center my-5">
-                    <img src="~/mealmateLogo.jpg"
-                         alt="MealMate"
-                         style="max-height:250px; max-width:250px; object-fit:contain; border-radius:12px;" />
+                <!-- Logo -->
+                <div class="d-flex justify-content-center align-items-center mb-5">
+                    <div style="background: white; padding: 2rem; border-radius: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);">
+                        <img src="~/mealmateLogo.jpg"
+                             alt="MealMate"
+                             style="max-height: 200px; max-width: 200px; object-fit: contain; border-radius: 12px;" />
+                    </div>
                 </div>
 
-                <h2 class="fw-bold mb-3">Cook Smart with What You Have</h2>
+                <h2>Cook Smart with What You Have</h2>
                 <p class="lead mb-5">
                     Transform your ingredients into delicious meals. Get personalized recipe recommendations based on what's in your fridge!
                 </p>
 
-                <!-- Feature list: centered, larger font, spacing -->
-                <div class="feature-list d-flex flex-column align-items-center gap-1 fs-5">
-                    <div class="feature d-flex align-items-center" style = "gap:0.5rem;">
-                        <span style="font-size:2rem;">🔍</span>
+                <!-- Features -->
+                <div class="feature-list d-flex flex-column align-items-start mx-auto" style="max-width: 350px;">
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
                         <span>Smart ingredient matching</span>
                     </div>
-                    <div class="feature d-flex align-items-center" style = "gap:0.5rem;">
-                        <span style="font-size:2rem;">📱</span>
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
                         <span>Save favorite recipes</span>
                     </div>
-                    <div class="feature d-flex align-items-center" style = "gap:0.5rem;">
-                        <span style="font-size:2rem;">⏱️</span>
+                    <div class="feature">
+                        <div class="feature-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                        </div>
                         <span>Quick meal suggestions</span>
                     </div>
                 </div>
