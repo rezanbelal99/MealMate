@@ -109,6 +109,7 @@ public class ResetPasswordModel : PageModel
 
         foreach (var error in result.Errors)
         {
+            Console.WriteLine(error.Description);
             ModelState.AddModelError(string.Empty, error.Description);
         }
         return Page();
