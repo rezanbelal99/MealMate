@@ -4,5 +4,38 @@
     ViewData["Title"] = "Confirm email";
 }
 
-<h1>@ViewData["Title"]</h1>
-<partial name="_StatusMessage" model="Model.StatusMessage" />
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="text-center">
+                @if (Model.StatusMessage != null)
+                {
+                    <div class="alert alert-success">
+                        <h4>@Model.StatusMessage</h4>
+                        <p>Redirecting to login page...</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger">
+                        <h4>Error confirming your email.</h4>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-redirect to login after successful confirmation
+        @if (Model.StatusMessage != null)
+        {
+            <text>
+            setTimeout(function() {
+                window.location.href = '@Url.Page("/Account/Login")';
+            }, 3000); // Redirect after 3 seconds
+            </text>
+        }
+    </script>
+}
