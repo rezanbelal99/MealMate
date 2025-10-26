@@ -390,3 +390,39 @@ body {
         padding: 2rem 1.5rem;
     }
 }
+/* ==================== Profile Page ==================== */
+.profile-header {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.avatar-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    background-color: #10b981;
+}
+
+.nav-pills .nav-link {
+    color: #6c757d;
+    border-radius: 50px;
+    font-weight: 500;
+}
+
+.nav-pills .nav-link.active {
+    background-color: #2563eb;
+    color: #fff;
+}
+
+.ingredient-card {
+    background-color: #fff;
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.ingredient-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+

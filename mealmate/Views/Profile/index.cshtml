@@ -1,0 +1,152 @@
+@model mealmate.Models.ProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_Layout";
+}
+
+<!-- ===== Header Section ===== -->
+<header class="profile-header text-white py-4">
+    <div class="container">
+        <h1 class="fw-bold mb-0">@ViewData["Title"]</h1>
+    </div>
+</header>
+
+<!-- ===== Profile Card ===== -->
+<section class="container mt-4">
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body d-flex align-items-center">
+            <div class="profile-avatar me-3">
+                <div class="avatar-circle text-white fw-bold d-flex align-items-center justify-content-center">
+                    @Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()
+                </div>
+            </div>
+            <div>
+                <h5 class="mb-1 fw-bold">@Model.FirstName @Model.LastName</h5>
+                <p class="text-muted mb-0">@User.Identity?.Name</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Tabs Section ===== -->
+<section class="container mt-4">
+    <ul class="nav nav-pills bg-light rounded-pill p-1 d-inline-flex">
+        <li class="nav-item">
+            <a class="nav-link active" href="#">Fridge</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#">Pantry</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#">Recipes</a>
+        </li>
+    </ul>
+</section>
+<!-- ===== Add Button & Hidden Form ===== -->
+<section class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Fridge Ingredients</h5>
+
+        <div class="d-flex align-items-center gap-2">
+            <button id="toggleAddForm" class="btn btn-success rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 40px; height: 40px; font-size: 22px; line-height: 1;">+
+            </button>
+            <span class="fw-semibold text-success" style="cursor:pointer;" id="addText">Add Ingredient</span>
+        </div>
+    </div>
+
+    <!-- Hidden form -->
+    <div id="addFormContainer" class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="display:none;">
+        <div class="card-body">
+            <h6 class="fw-bold mb-3">Add Ingredient</h6>
+            <form asp-action="Add" method="post" class="row g-3">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="col-md-4">
+                    <div class="form-floating">
+                        <input name="Name" class="form-control" placeholder="Ingredient name" required />
+                        <label for="Name">Ingredient Name</label>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-floating">
+                        <input name="Quantity" class="form-control" placeholder="0" type="number" step="0.1" />
+                        <label for="Quantity">Quantity</label>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-floating">
+                        <input name="Unit" class="form-control" placeholder="e.g. g, ml, pcs" />
+                        <label for="Unit">Unit</label>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="form-floating">
+                        
+                    </div>
+                </div>
+
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100 rounded-3">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== Fridge Ingredient Cards ===== -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body">
+            @if (Model.PantryItems.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var item in Model.PantryItems)
+                    {
+                        <div class="col-md-3 col-sm-6">
+                            <div class="ingredient-card p-3 border rounded-4 h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold mb-1">@item.Name</h6>
+                                    <span class="badge bg-light text-success small">@item.Quantity @item.Unit</span>
+                                    <div class="mt-2">
+                                        <small class="text-muted d-block">Stock Level</small>
+                                        <div class="progress mt-1" style="height: 6px;">
+                                            <div class="progress-bar bg-success" style="width: 70%;"></div>
+                                        </div>
+                                        <small class="text-success fw-semibold">Good</small>
+                                    </div>
+                                </div>
+                                <form asp-action="Delete" method="post" class="mt-3">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No ingredients in your fridge yet.</p>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const toggleBtn = document.getElementById("toggleAddForm");
+        const addText = document.getElementById("addText");
+        const form = document.getElementById("addFormContainer");
+
+        function toggleForm() {
+            form.style.display = form.style.display === "none" ? "block" : "none";
+        }
+
+        toggleBtn.addEventListener("click", toggleForm);
+        addText.addEventListener("click", toggleForm);
+    </script>
+}
+
