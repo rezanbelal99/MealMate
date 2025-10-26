@@ -16,7 +16,17 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+    {
+        // Krev ikke bekreftet e-post
+        options.SignIn.RequireConfirmedAccount = false;
+
+        // Lockout-innstillinger
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromHours(2); // 2 timers sperre
+        options.Lockout.MaxFailedAccessAttempts = 5; // Maks 5 mislykkede forsøk
+        options.Lockout.AllowedForNewUsers = true; // Gjelder også nye brukere
+    })
+
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
