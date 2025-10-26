@@ -1,11 +1,6 @@
-// Licensed to the .NET Foundation under one or more agreements.
-// The .NET Foundation licenses this file to you under the MIT license.
 
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -23,95 +18,88 @@ public class ResetPasswordModel : PageModel
         _userManager = userManager;
     }
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
-    [BindProperty]
-    public InputModel Input { get; set; } = default!;
+    [BindProperty] public InputModel Input { get; set; } = default!;
 
-    /// <summary>
-    ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-    ///     directly from your code. This API may change or be removed in future releases.
-    /// </summary>
     public class InputModel
     {
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        [Required]
-        [EmailAddress]
-        public string Email { get; set; } = default!;
+        [Required] [EmailAddress] public string Email { get; set; } = default!;
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.",
+            MinimumLength = 6)]
         [DataType(DataType.Password)]
         public string Password { get; set; } = default!;
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
         [DataType(DataType.Password)]
         [Display(Name = "Confirm password")]
         [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
         public string? ConfirmPassword { get; set; }
 
-        /// <summary>
-        ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
-        /// </summary>
-        [Required]
-        public string Code { get; set; } = default!;
-
+        [Required] public string Code { get; set; } = default!;
     }
 
+    // GET handler: decode the reset code and display page
     public IActionResult OnGet(string? code = null)
     {
         if (code == null)
         {
             return BadRequest("A code must be supplied for password reset.");
         }
-        else
+
+        Input = new InputModel
         {
-            Input = new InputModel
-            {
-                Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code))
-            };
-            return Page();
-        }
+            Code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code))
+        };
+
+        return Page();
     }
 
+    // POST handler: process password reset
     public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
-        {
             return Page();
-        }
 
         var user = await _userManager.FindByEmailAsync(Input.Email);
         if (user == null)
+            return RedirectToPage("./ResetPasswordConfirmation");
+
+        if (await _userManager.IsLockedOutAsync(user))
         {
-            // Don't reveal that the user does not exist
+            TempData["LockoutMessage"] =
+                "You have reached the maximum number of password reset attempts. Please wait 2 hours before trying again.";
+            return Page();
+        }
+
+        var resetResult = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
+        if (resetResult.Succeeded)
+        {
+            await _userManager.ResetAccessFailedCountAsync(user);
             return RedirectToPage("./ResetPasswordConfirmation");
         }
 
-        var result = await _userManager.ResetPasswordAsync(user, Input.Code, Input.Password);
-        if (result.Succeeded)
+        await _userManager.AccessFailedAsync(user);
+        var updatedUser = await _userManager.FindByIdAsync(user.Id);
+
+        int maxAttempts = 5;
+        int attemptsLeft = maxAttempts - updatedUser.AccessFailedCount;
+
+        if (attemptsLeft <= 2 && attemptsLeft > 0)
         {
-            return RedirectToPage("./ResetPasswordConfirmation");
+            TempData["WarningMessage"] =
+                $"Warning: You only have {attemptsLeft} password reset attempts left before your account is locked.";
         }
 
-        foreach (var error in result.Errors)
+        if (updatedUser.AccessFailedCount >= maxAttempts)
         {
-            Console.WriteLine(error.Description);
+            await _userManager.SetLockoutEndDateAsync(updatedUser, DateTimeOffset.UtcNow.AddHours(2));
+            TempData["LockoutMessage"] =
+                "You have reached the maximum number of password reset attempts. Please wait 2 hours before trying again.";
+        }
+
+        foreach (var error in resetResult.Errors)
             ModelState.AddModelError(string.Empty, error.Description);
-        }
+
         return Page();
     }
 }
