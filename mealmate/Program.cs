@@ -19,6 +19,8 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.AddScoped<IPantryService, PantryService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<IEmailSender, mealmate.Services.EmailSender>();
 
