@@ -10,7 +10,7 @@ namespace mealmate.Models
         public int Id { get; set; }
 
         [Required]
-        public string UserId { get; set; } // Knyttes til ApplicationUser
+        public string UserId { get; set; } 
         public ApplicationUser User { get; set; }
 
         [Required, StringLength(100)]
@@ -20,7 +20,9 @@ namespace mealmate.Models
         public double Quantity { get; set; }
 
         [StringLength(20)]
+        //public Unit Unit { get; set; }
         public string Unit { get; set; }
+        
         
 
         public DateTime? ExpiryDate { get; set; }

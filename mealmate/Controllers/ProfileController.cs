@@ -23,7 +23,7 @@ namespace mealmate.Controllers
         {
             var userId = _userManager.GetUserId(User);
             var user = await _userManager.FindByIdAsync(userId);
-            var items = await _pantry.GetForUserAsync(userId);
+            var items = await _pantry.GetPantryItemsByUserIdAsync(userId);
 
             var model = new ProfileViewModel
             {
@@ -35,20 +35,62 @@ namespace mealmate.Controllers
             return View(model);
         }
 
-        [HttpPost]
+        [HttpPost("Profile/Add")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(PantryItemDto dto)
+        public async Task<IActionResult> Add(ProfileViewModel model)
         {
+            var dto = model.NewItem;
             var userId = _userManager.GetUserId(User);
-            var item = new PantryItem
+
+            // check if the item is there
+            var existingItem = await _pantry.GetPantryItemByNameAsync(dto.Name, userId);
+
+            if (existingItem != null)
+            {
+                // Send info back to index
+                var items = await _pantry.GetPantryItemsByUserIdAsync(userId);
+                model.PantryItems = items.ToList();
+                model.ExistingItemId = existingItem.Id;
+                model.ExistingItemName = existingItem.Name;
+                model.ExistingItemUnit = existingItem.Unit;
+                model.ExistingItemQuantity = existingItem.Quantity;
+                    
+                model.QuantityToAdd = dto.Quantity;
+                return View("Index", model);
+            }
+            
+            //Add new item
+            var newItem = new PantryItem
             {
                 UserId = userId,
                 Name = dto.Name,
                 Quantity = dto.Quantity,
-                Unit = dto.Unit,
+                Unit = dto.Unit
             };
 
-            await _pantry.AddAsync(item);
+            await _pantry.AddPantryItemAsync(newItem);
+            TempData["Message"] = $"{dto.Quantity} {dto.Unit} of {dto.Name} has been added to your fridge!";
+            model.NewItem = new PantryItemDto();
+
+            
+            model.PantryItems = (await _pantry.GetPantryItemsByUserIdAsync(userId)).ToList();
+
+            return RedirectToAction("Index");
+
+        }
+        
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmAdd(int itemId, double quantityToAdd)
+        {
+            var item = await _pantry.GetPantryItemByIdAsync(itemId); 
+            if (item != null)
+            {
+                item.Quantity += quantityToAdd;
+                await _pantry.UpdatePantryItemAsync(item);
+
+                TempData["Message"] = $"{item.Name} has been updated with {quantityToAdd} {item.Unit}! Total now: {item.Quantity} {item.Unit}.";
+            }
             return RedirectToAction("Index");
         }
 
@@ -57,7 +99,7 @@ namespace mealmate.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             var userId = _userManager.GetUserId(User);
-            await _pantry.DeleteAsync(id, userId);
+            await _pantry.DeletePantryItemAsync(id, userId);
             return RedirectToAction("Index");
         }
     }

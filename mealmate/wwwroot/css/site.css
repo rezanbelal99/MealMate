@@ -1108,6 +1108,38 @@ html, body {
     transform: translateY(-2px);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 }
+/* === Profile Tabs (Fridge / Pantry / Recipes) - Green Style === */
+.nav-pills .nav-link {
+    color: #6b7280; 
+    border-radius: 50px;
+    font-weight: 500;
+    transition: all 0.25s ease-in-out;
+    padding: 8px 18px;
+}
+
+
+.nav-pills .nav-link:hover {
+    background-color: #e6f9f0; 
+    color: #10b981; 
+    transform: translateY(-1px);
+}
+
+
+.nav-pills .nav-link.active {
+    background-color: #10b981;
+    color: #fff !important;
+    font-weight: 600;
+    box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
+    transform: translateY(-1px);
+}
+
+
+.nav.nav-pills.bg-light {
+    background-color: #f8f9fa !important;
+    border-radius: 50px;
+    padding: 6px;
+}
+
 
 
 
@@ -1750,3 +1782,4 @@ html, body {
         grid-template-columns: 1fr;
     }
 }
+
