@@ -105,36 +105,50 @@ public class LoginModel : PageModel
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
         returnUrl ??= Url.Content("~/");
-
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
         if (ModelState.IsValid)
         {
-            // This doesn't count login failures towards account lockout
-            // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-            var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+            var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe,
+                lockoutOnFailure: true);
+
+            if (result.IsLockedOut)
+            {
+                _logger.LogWarning("User account locked out.");
+                TempData["LockoutMessage"] =
+                    "You have reached the maximum number of login attempts. This account has been locked. Please wait for 2 hours before trying again.";
+                return RedirectToPage("./Lockout");
+            }
+
             if (result.Succeeded)
             {
                 _logger.LogInformation("User logged in.");
                 return LocalRedirect("/Dashboard");
             }
+
             if (result.RequiresTwoFactor)
             {
                 return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
             }
-            if (result.IsLockedOut)
+
+            // Hvis innlogging feilet og ikke låst
+            var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
+            if (user != null && await _signInManager.UserManager.GetLockoutEnabledAsync(user))
             {
-                _logger.LogWarning("User account locked out.");
-                return RedirectToPage("./Lockout");
+                int maxAttempts = 5;
+                int attemptsLeft = maxAttempts - user.AccessFailedCount;
+
+                if (attemptsLeft <= 2 && attemptsLeft > 0)
+                {
+                    TempData["WarningMessage"] =
+                        $"Warning: You only have {attemptsLeft} login attempts left before your account is locked.";
+                }
             }
-            else
-            {
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
-                return Page();
-            }
+
+            ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+            return Page();
         }
 
-        // If we got this far, something failed, redisplay form
         return Page();
     }
 }

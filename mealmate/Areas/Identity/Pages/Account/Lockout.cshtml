@@ -4,7 +4,12 @@
     ViewData["Title"] = "Locked out";
 }
 
-<header>
-    <h1 class="text-danger">@ViewData["Title"]</h1>
-    <p class="text-danger">This account has been locked out, please try again later.</p>
-</header>
+<h1>@ViewData["Title"]</h1>
+
+<!-- Lockout message (if account locked) -->
+@if (TempData["LockoutMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @TempData["LockoutMessage"]
+    </div>
+}
