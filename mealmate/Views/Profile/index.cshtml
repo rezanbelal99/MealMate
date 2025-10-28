@@ -5,135 +5,220 @@
     Layout = "_Layout";
 }
 
-<!-- ===== Header Section ===== -->
-<header class="profile-header text-white py-4">
-    <div class="container">
-        <h1 class="fw-bold mb-0">@ViewData["Title"]</h1>
-    </div>
-</header>
+<div class="dashboard-container">
 
-<!-- ===== Profile Card ===== -->
-<section class="container mt-4">
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-body d-flex align-items-center">
-            <div class="profile-avatar me-3">
-                <div class="avatar-circle text-white fw-bold d-flex align-items-center justify-content-center">
-                    @Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()
-                </div>
+    <!-- ===== Header Section ===== -->
+    <header class="dashboard-header">
+        <div class="d-flex align-items-start gap-3">
+            <!-- Avatar -->
+            <div class="user-avatar">
+                <span>@Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()</span>
             </div>
+
+            <!-- User info + intro -->
             <div>
-                <h5 class="mb-1 fw-bold">@Model.FirstName @Model.LastName</h5>
-                <p class="text-muted mb-0">@User.Identity?.Name</p>
+                <h1 class="fw-bold mb-1"> @ViewData["Title"]</h1>
+                <p class="text-muted mb-2">@User.Identity?.Name</p>
+                
+                <!-- Intro message -->
+                <h6 class="fw-bold mb-1">Hello, Chef!</h6>
+                <p class="text-muted mb-0">
+                    Start adding your ingredients now. Track quantities, units, and stay on top of your kitchen stock effortlessly.
+                </p>
             </div>
         </div>
-    </div>
-</section>
+    </header>
+ 
+    
 
-<!-- ===== Tabs Section ===== -->
-<section class="container mt-4">
-    <ul class="nav nav-pills bg-light rounded-pill p-1 d-inline-flex">
-        <li class="nav-item">
-            <a class="nav-link active" href="#">Fridge</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="#">Pantry</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="#">Recipes</a>
-        </li>
-    </ul>
-</section>
-<!-- ===== Add Button & Hidden Form ===== -->
-<section class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Fridge Ingredients</h5>
+    <!-- ===== Tabs Section ===== -->
+    <section class="section-card mt-4">
+        
+        <ul class="nav nav-pills bg-light rounded-pill p-1 d-inline-flex">
+            <li class="nav-item">
+                <a class="nav-link active" href="#">Fridge</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Pantry</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#">Recipes</a>
+            </li>
+        </ul>
+    </section>
 
-        <div class="d-flex align-items-center gap-2">
-            <button id="toggleAddForm" class="btn btn-success rounded-circle d-flex align-items-center justify-content-center"
-                    style="width: 40px; height: 40px; font-size: 22px; line-height: 1;">+
-            </button>
-            <span class="fw-semibold text-success" style="cursor:pointer;" id="addText">Add Ingredient</span>
+    <!-- ===== Add Button & Hidden Form ===== -->
+    <section class="section-card mt-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            
+            <div>
+                <h5 class="fw-bold mb-1">Fridge Ingredients</h5>
+                <p class="text-muted mb-0">
+                    Manage ingredients stored in your fridge
+                </p>
+            </div>
+
+          
+            <div class="d-flex align-items-center gap-2">
+                <button id="toggleAddForm"
+                        class="action-btn green-btn d-flex align-items-center justify-content-center"
+                        style="width: 40px; height: 40px; font-size: 22px; line-height: 1;">+
+                </button>
+                <span class="fw-semibold text-success" style="cursor:pointer;" id="addText">Add Ingredient</span>
+            </div>
         </div>
-    </div>
 
-    <!-- Hidden form -->
-    <div id="addFormContainer" class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="display:none;">
-        <div class="card-body">
-            <h6 class="fw-bold mb-3">Add Ingredient</h6>
-            <form asp-action="Add" method="post" class="row g-3">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-                <div class="col-md-4">
-                    <div class="form-floating">
-                        <input name="Name" class="form-control" placeholder="Ingredient name" required />
-                        <label for="Name">Ingredient Name</label>
+        <!-- Hidden form -->
+        <div id="addFormContainer" class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="display:none;">
+            <div class="card-body">
+                
+                <h6 class="fw-bold mb-3">Add Ingredient</h6>
+                <p class="text-muted small mb-2">
+                    Fill in the details below to add a new ingredient to your fridge.
+                </p>
+                <form asp-action="Add" asp-controller="Profile" method="post" class="row g-3">
+                    <div class="col-md-5">
+                        <div class="form-floating">
+                            <input asp-for="NewItem.Name" class="form-control" placeholder="Name" required />
+                            <label asp-for="NewItem.Name">Name</label>
+                            <span asp-validation-for="NewItem.Name" class="text-danger"></span>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-md-2">
-                    <div class="form-floating">
-                        <input name="Quantity" class="form-control" placeholder="0" type="number" step="0.1" />
-                        <label for="Quantity">Quantity</label>
+                    <div class="col-md-3">
+                        <div class="form-floating">
+                            <input asp-for="NewItem.Quantity" class="form-control" type="number" step="0.1" min="0" placeholder="0" value="" required />
+                            <label asp-for="NewItem.Quantity">Quantity</label>
+                            <span asp-validation-for="NewItem.Quantity" class="text-danger"></span>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-md-2">
-                    <div class="form-floating">
-                        <input name="Unit" class="form-control" placeholder="e.g. g, ml, pcs" />
-                        <label for="Unit">Unit</label>
+                    <div class="col-md-2">
+                        <div class="form-floating">
+                            <select asp-for="NewItem.Unit" class="form-select">
+                                <option value="">Select unit</option>
+                                <option value="milliliters">milliliters</option>
+                                <option value="liters">liters</option>
+                                <option value="grams">grams</option>
+                                <option value="kilograms">kilograms</option>
+                                <option value="pieces">pieces</option>
+                                <option value="deciliters">deciliter</option>
+                            </select>
+                            <label asp-for="NewItem.Unit">Unit</label>
+                            <span asp-validation-for="NewItem.Unit" class="text-danger"></span>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-md-3">
-                    <div class="form-floating">
-                        
+                    <div class="col-md-2 d-flex align-items-center">
+                        <button type="submit" class="action-btn green-btn w-100 rounded-3">Add</button>
                     </div>
-                </div>
+                </form>
 
-                <div class="col-md-1 d-flex align-items-end">
-                    <button type="submit" class="btn btn-success w-100 rounded-3">Add</button>
-                </div>
-            </form>
+            </div>
+            
         </div>
-    </div>
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm rounded-4 p-3 mb-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <div>@TempData["Message"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
 
-    <!-- ===== Fridge Ingredient Cards ===== -->
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-body">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm rounded-4 p-3 mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <div>@TempData["Error"]</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+
+        <!-- ===== Fridge Ingredient Cards ===== -->
+        <div class="mt-3">
             @if (Model.PantryItems.Any())
             {
                 <div class="row g-3">
                     @foreach (var item in Model.PantryItems)
                     {
                         <div class="col-md-3 col-sm-6">
-                            <div class="ingredient-card p-3 border rounded-4 h-100 d-flex flex-column justify-content-between">
-                                <div>
-                                    <h6 class="fw-bold mb-1">@item.Name</h6>
-                                    <span class="badge bg-light text-success small">@item.Quantity @item.Unit</span>
-                                    <div class="mt-2">
-                                        <small class="text-muted d-block">Stock Level</small>
-                                        <div class="progress mt-1" style="height: 6px;">
-                                            <div class="progress-bar bg-success" style="width: 70%;"></div>
-                                        </div>
-                                        <small class="text-success fw-semibold">Good</small>
-                                    </div>
+                            <div class="stat-card p-3 d-flex flex-column h-100">
+                                <div class="mb-3 text-start"> <!-- text-start sikrer venstrejustering -->
+                                    <!-- Ingredient name -->
+                                    <h5 class="fw-bold text-dark mb-1">@item.Name</h5>
+                                    <!-- Quantity -->
+                                    <p class="text-muted small mb-2">@item.Quantity @item.Unit</p>
+
+                                    
                                 </div>
-                                <form asp-action="Delete" method="post" class="mt-3">
+
+                                <!-- Delete button -->
+                                <form asp-action="Delete" method="post">
                                     <input type="hidden" name="id" value="@item.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Delete</button>
+                                    <button type="submit" class="btn btn-danger btn-sm w-100 rounded-3">
+                                        Delete
+                                    </button>
                                 </form>
                             </div>
                         </div>
+
                     }
                 </div>
+
             }
             else
             {
-                <p class="text-muted mb-0">No ingredients in your fridge yet.</p>
+                <div class="text-center text-muted py-4">
+                    <p class="mb-2">Your fridge is empty — time to stock it up! </p>
+                    <p class="small mb-0">Click <span class="text-success fw-semibold">“Add Ingredient”</span> above to get started.</p>
+                </div>
+
             }
         </div>
-    </div>
-</section>
+
+
+    </section>
+    @if (Model.ExistingItemId.HasValue)
+    {
+        <div class="modal fade show" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true" style="display:block; background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <div class="modal-header border-bottom-0">
+                        <h5 class="modal-title" id="confirmModalLabel">Item Already Exists</h5>
+                        <button type="button" class="btn-close" aria-label="Close" onclick="closeModal()"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>
+                            <strong>@Model.ExistingItemName</strong> already exists.<br />
+                            Current quantity: @Model.ExistingItemQuantity @Model.ExistingItemUnit.<br />
+                            Do you want to add <strong>@Model.QuantityToAdd @Model.ExistingItemUnit</strong> to it?
+                        </p>
+                    </div>
+                    <div class="modal-footer border-top-0">
+                        <form asp-action="ConfirmAdd" method="post" class="d-inline">
+                            <input type="hidden" name="itemId" value="@Model.ExistingItemId" />
+                            <input type="hidden" name="quantityToAdd" value="@Model.QuantityToAdd" />
+                            <button type="submit" class="btn green-btn px-4">Yes, Add</button>
+                        </form>
+                        <button type="button" class="btn btn-danger px-4" onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+        <script>
+        function closeModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('show');
+            modal.style.display = 'none';
+        }
+    </script>
+
+</div>
 
 @section Scripts {
     <script>
@@ -147,6 +232,16 @@
 
         toggleBtn.addEventListener("click", toggleForm);
         addText.addEventListener("click", toggleForm);
+    </script>
+
+    <script>
+        setTimeout(function() {
+            const errorMsg = document.getElementById("tempError");
+            if (errorMsg) {
+                errorMsg.classList.remove("show");
+                 errorMsg.style.display = 'none';
+            }
+        }, 3000); 
     </script>
 }
 
