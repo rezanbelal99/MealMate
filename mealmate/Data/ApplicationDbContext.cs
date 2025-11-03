@@ -51,9 +51,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<DietaryPreferences>()
             .Property(d => d.Preferences)
             .HasConversion(
-                v => string.Join(',', v),
-                v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                v => string.Join(',', v ?? new List<string>()),                         // write
+                v => string.IsNullOrEmpty(v) ? new List<string>()                       // read
+                    : v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
             );
+
         
         // Add index on Email for better query performance
         modelBuilder.Entity<ApplicationUser>()

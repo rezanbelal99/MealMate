@@ -122,7 +122,7 @@ function confirmAvatar() {
 
     const avatarDisplay = document.getElementById('current-avatar-display');
     if (avatarDisplay) {
-        avatarDisplay.innerHTML = `<img src="/lib/${chosen}.png" alt="Profile" />`;
+        avatarDisplay.innerHTML = `<img src="/avatar/${chosen}.png" alt="Profile" />`;
     }
 
     closeAvatarModal();
@@ -215,7 +215,7 @@ function initializeDietaryPreferences() {
             const value = option.getAttribute('data-value');
             const input = document.createElement('input');
             input.type = 'hidden';
-            input.name = 'DietaryPrefs.SelectedPreferences';
+            input.name = 'SelectedPreferences';
             input.value = value;
             hiddenContainer.appendChild(input);
         });
@@ -236,7 +236,7 @@ function addAllergy() {
     if (!value) return;
 
     const tagsList = document.getElementById('allergies-list');
-    const tag = createTag(value, 'allergy-tag', 'DietaryPrefs.Allergies');
+    const tag = createTag(value, 'allergy-tag', 'Allergies');
     if (tagsList) tagsList.appendChild(tag);
     input.value = '';
 }
@@ -247,7 +247,7 @@ function addDislike() {
     if (!value) return;
 
     const tagsList = document.getElementById('dislikes-list');
-    const tag = createTag(value, 'dislike-tag', 'DietaryPrefs.DislikedIngredients');
+    const tag = createTag(value, 'dislike-tag', 'DislikedIngredients');
     if (tagsList) tagsList.appendChild(tag);
     input.value = '';
 }
