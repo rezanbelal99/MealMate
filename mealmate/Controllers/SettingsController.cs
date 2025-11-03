@@ -184,9 +184,9 @@ namespace mealmate.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Settings/CalculateCalories   // accept JSON or form — no [FromBody]
+        // POST: Settings/CalculateCalories
         [HttpPost]
-        public async Task<IActionResult> CalculateCalories(PhysicalStatsViewModel stats)
+        public async Task<IActionResult> CalculateCalories([FromBody] PhysicalStatsViewModel stats)
         {
             if (stats == null || stats.Weight <= 0 || stats.Height <= 0)
                 return BadRequest(new { error = "Invalid physical stats" });
