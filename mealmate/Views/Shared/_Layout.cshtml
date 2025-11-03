@@ -54,15 +54,20 @@
                     <ul class="navbar-nav ms-auto mb-2 mb-sm-0">
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
-                               asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                               asp-controller="Dashboard" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i> Dashboard
+                            </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Meals" ? "active" : "")"
-                               asp-controller="Meals" asp-action="Index">My Meals</a>
+                               asp-controller="Meals" asp-action="Index">
+                                <i class="bi bi-egg-fried me-1"></i> My Meals </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Recipes" ? "active" : "")"
-                               asp-controller="Recipes" asp-action="Find">Find Recipes</a>
+                               asp-controller="Recipes" asp-action="Find">
+                                <i class="bi bi-search me-1"></i> Find Recipes
+                            </a>
                         </li>
 
                         <!-- User Dropdown -->
