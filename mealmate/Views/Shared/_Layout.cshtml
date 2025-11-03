@@ -4,14 +4,15 @@
 @inject UserManager<ApplicationUser> UserManager
 
 @{
-    // Get the current logged-in user
-    var currentUser = await UserManager.GetUserAsync(User);
+    ApplicationUser? currentUser = null;
+    string avatarPath = Url.Content("~/lib/default-avatar.png");
 
-    // Use default avatar if user has not selected one
-    var profilePictureFile = currentUser?.ProfilePicture ?? "default-avatar";
-
-    // Generate the URL path to the avatar image in wwwroot/lib
-    var avatarPath = Url.Content($"~/lib/{profilePictureFile}.png");
+    if (User.Identity?.IsAuthenticated ?? false)
+    {
+        currentUser = await UserManager.GetUserAsync(User);
+        var profilePictureFile = currentUser?.ProfilePicture ?? "default-avatar";
+        avatarPath = Url.Content($"~/lib/{profilePictureFile}.png");
+    }
 }
 
 <!DOCTYPE html>
@@ -21,25 +22,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MealMate</title>
 
-    <!-- Core CSS -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/mealmate.styles.css" asp-append-version="true" />
-
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 </head>
 <body>
-
-<!-- Navigation Bar -->
 <header>
     <nav class="navbar navbar-expand-sm navbar-dark meal-navbar">
         <div class="container-fluid">
 
-            <!-- App Logo & Brand Name -->
+            <!-- Logo & App Name -->
             <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
                 <div class="footer-logo navbar-logo">
-                    <!-- Simple SVG icon for logo -->
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="white">
                         <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
                     </svg>
@@ -47,97 +42,78 @@
                 <span class="fw-semibold ms-2 brand-text">MealMate</span>
             </a>
 
-            <!-- Mobile Menu Toggle Button -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-                    aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            @* Only show navbar links if user is logged in *@
+            @if (User.Identity?.IsAuthenticated ?? false)
+            {
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-            <!-- Navbar Links -->
-            <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-nav ms-auto mb-2 mb-sm-0">
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-sm-0">
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
+                               asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Meals" ? "active" : "")"
+                               asp-controller="Meals" asp-action="Index">My Meals</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Recipes" ? "active" : "")"
+                               asp-controller="Recipes" asp-action="Find">Find Recipes</a>
+                        </li>
 
-                    <!-- Dashboard Link -->
-                    <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
-                           asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-                    </li>
-
-                    <!-- My Meals Link -->
-                    <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Meals" ? "active" : "")"
-                           asp-controller="Meals" asp-action="Index">My Meals</a>
-                    </li>
-
-                    <!-- Find Recipes Link -->
-                    <li class="nav-item">
-                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Recipes" ? "active" : "")"
-                           asp-controller="Recipes" asp-action="Find">Find Recipes</a>
-                    </li>
-
-                    <!-- User Dropdown Menu -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown"
-                           role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <!-- Show user avatar from settings -->
-                            <img src="@avatarPath" alt="Profile" class="user-avatar-img" />
-                        </a>
-
-                        <!-- Dropdown items -->
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-
-                            <!-- Profile Page -->
-                            <li>
-                                <a class="dropdown-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Profile" ? "active" : "")"
-                                   asp-controller="Profile" asp-action="Index">
-                                    <i class="bi bi-person me-2"></i>Profile
-                                </a>
-                            </li>
-
-                            <!-- Settings Page -->
-                            <li>
-                                <a class="dropdown-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")"
-                                   asp-controller="Settings" asp-action="Index">
-                                    <i class="bi bi-gear me-2"></i>Settings
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- Logout Action -->
-                            <li>
-                                <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
-                                      asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
-                                    <button type="submit" class="btn btn-link dropdown-item text-start">
-                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </li>
-
-                </ul>
-            </div> <!-- End Navbar Collapse -->
-        </div> <!-- End Container -->
+                        <!-- User Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown"
+                               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="@avatarPath" alt="Profile" class="user-avatar-img" />
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li>
+                                    <a class="dropdown-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Profile" ? "active" : "")"
+                                       asp-controller="Profile" asp-action="Index">
+                                        <i class="bi bi-person me-2"></i>Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")"
+                                       asp-controller="Settings" asp-action="Index">
+                                        <i class="bi bi-gear me-2"></i>Settings
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
+                                          asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                                        <button type="submit" class="btn btn-link dropdown-item text-start">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            }
+        </div>
     </nav>
 </header>
 
-<!-- Main Page Content -->
 <div class="container mt-4">
     <main role="main" class="pb-3">
         @RenderBody()
     </main>
 </div>
 
-<!-- Shared Footer -->
 <partial name="_Footer" />
 
-<!-- JavaScript Libraries -->
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 
 @await RenderSectionAsync("Scripts", required: false)
-
 </body>
 </html>
