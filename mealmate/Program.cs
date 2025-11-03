@@ -20,6 +20,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
         // Krev ikke bekreftet e-post
         options.SignIn.RequireConfirmedAccount = false;
+        options.User.RequireUniqueEmail = true;
 
         // Lockout-innstillinger
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromHours(2); // 2 timers sperre

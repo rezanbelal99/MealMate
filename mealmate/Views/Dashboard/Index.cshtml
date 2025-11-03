@@ -8,7 +8,14 @@
     <div class="dashboard-header">
         <div class="user-greeting">
             <div class="user-avatar">
-                <span>@Model.UserInitials</span>
+                @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+                {
+                    <img src="/lib/@(Model.ProfilePicture).png" alt="Profile Picture" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+                }
+                else
+                {
+                    <span>@Model.UserInitials</span>
+                }
             </div>
             <div>
                 <h1>Welcome back, @Model.UserFirstName!</h1>

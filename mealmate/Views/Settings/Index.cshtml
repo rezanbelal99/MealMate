@@ -1,0 +1,562 @@
+@model mealmate.ViewModels.SettingsViewModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<!-- Settings CSS -->
+<link rel="stylesheet" href="~/css/site.css" />
+
+<div class="settings-container">
+    <div class="settings-header">
+        <h1>Settings</h1>
+        <p>Manage your account preferences and settings</p>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="settings-tabs">
+        <button class="tab-btn active" data-tab="personal">
+            <i class="fas fa-user"></i> Personal
+        </button>
+        <button class="tab-btn" data-tab="nutrition">
+            <i class="fas fa-apple-alt"></i> Nutrition
+        </button>
+        <button class="tab-btn" data-tab="dietary">
+            <i class="fas fa-utensils"></i> Dietary
+        </button>
+        <button class="tab-btn" data-tab="notifications">
+            <i class="fas fa-bell"></i> Notifications
+        </button>
+        <button class="tab-btn" data-tab="security">
+            <i class="fas fa-lock"></i> Security
+        </button>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+        </div>
+    }
+
+    <!-- Personal Tab -->
+    <div class="tab-content active" id="personal-tab">
+        <form asp-action="UpdatePersonalInfo" asp-controller="Settings" method="post">
+            @Html.AntiForgeryToken()
+            <div class="settings-section">
+                <div class="section-header">
+                    <div class="section-icon personal-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="section-title">
+                        <h3>Personal Information</h3>
+                        <p>Update your personal details and profile picture</p>
+                    </div>
+                </div>
+
+                <div class="section-content">
+                    <!-- Profile Picture Selection -->
+                    <div class="profile-picture-section">
+                        <div class="current-avatar">
+                            <div class="avatar-circle" id="current-avatar-display">
+                                @if (!string.IsNullOrEmpty(Model.PersonalInfo.ProfilePicture))
+                                {
+                                    <img src="~/lib/@(Model.PersonalInfo.ProfilePicture).png" alt="Profile"/>
+                                }
+                                else
+                                {
+                                    <span class="avatar-initials">@(Model.PersonalInfo.FullName?.Substring(0, 2).ToUpper() ?? "JD")</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="avatar-selection">
+                            <button type="button" class="btn-change-photo" onclick="showAvatarModal()">
+                                <i class="fas fa-camera"></i> Choose Avatar
+                            </button>
+                            <p class="avatar-hint">Select from our collection of avatars</p>
+                        </div>
+                    </div>
+
+                    <!-- Personal Info Fields -->
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label asp-for="PersonalInfo.FullName">Full Name</label>
+                            <input asp-for="PersonalInfo.FullName" class="form-control"/>
+                            <span asp-validation-for="PersonalInfo.FullName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="PersonalInfo.Email">Email Address</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-envelope"></i>
+                                <input asp-for="PersonalInfo.Email" class="form-control" type="email"/>
+                            </div>
+                            <span asp-validation-for="PersonalInfo.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="PersonalInfo.DateOfBirth">Date of Birth</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-calendar"></i>
+                                <input asp-for="PersonalInfo.DateOfBirth" class="form-control" type="date"/>
+                            </div>
+                            <span asp-validation-for="PersonalInfo.DateOfBirth" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="PersonalInfo.Gender">Gender</label>
+                            <select asp-for="PersonalInfo.Gender" class="form-control">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                                <option value="Prefer not to say">Prefer not to say</option>
+                            </select>
+                            <span asp-validation-for="PersonalInfo.Gender" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <input type="hidden" asp-for="PersonalInfo.ProfilePicture" id="selected-avatar"/>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Nutrition Tab -->
+    <div class="tab-content" id="nutrition-tab">
+        <form asp-action="UpdateNutritionGoals" asp-controller="Settings" method="post" id="nutrition-form">
+            @Html.AntiForgeryToken()
+            <!-- Physical Stats Section -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <div class="section-icon stats-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <div class="section-title">
+                        <h3>Physical Stats</h3>
+                        <p>Your body measurements and activity level</p>
+                    </div>
+                </div>
+
+                <div class="section-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label asp-for="PhysicalStats.Weight">Weight (kg)</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-weight"></i>
+                                <input asp-for="PhysicalStats.Weight" class="form-control" type="number" step="0.1" id="weight-input"/>
+                            </div>
+                            <span asp-validation-for="PhysicalStats.Weight" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="PhysicalStats.Height">Height (cm)</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-ruler-vertical"></i>
+                                <input asp-for="PhysicalStats.Height" class="form-control" type="number" id="height-input"/>
+                            </div>
+                            <span asp-validation-for="PhysicalStats.Height" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label asp-for="PhysicalStats.ActivityLevel">Activity Level</label>
+                            <select asp-for="PhysicalStats.ActivityLevel" class="form-control" id="activity-input">
+                                <option value="Sedentary">Sedentary (Little or no exercise)</option>
+                                <option value="Lightly Active">Lightly Active (Exercise 1-3 times/week)</option>
+                                <option value="Moderately Active" selected>Moderately Active (Exercise 4-5 times/week)</option>
+                                <option value="Very Active">Very Active (Exercise 6-7 times/week)</option>
+                                <option value="Extra Active">Extra Active (Intense exercise daily)</option>
+                            </select>
+                            <span asp-validation-for="PhysicalStats.ActivityLevel" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Based on your stats, we'll calculate your recommended daily calorie intake below.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nutrition Goals Section -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <div class="section-icon nutrition-icon">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="section-title">
+                        <h3>Daily Nutrition Goals</h3>
+                        <p>Set your daily calorie and macronutrient targets</p>
+                    </div>
+                    <button type="button" class="btn-auto-calc" onclick="autoCalculateNutrition()">
+                        <i class="fas fa-calculator"></i> Auto Calculate
+                    </button>
+                </div>
+
+                <div class="section-content">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label asp-for="NutritionGoals.DailyCalories">Daily Calories</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-fire"></i>
+                                <input asp-for="NutritionGoals.DailyCalories" class="form-control" type="number" id="calories-input"/>
+                            </div>
+                            <span asp-validation-for="NutritionGoals.DailyCalories" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="NutritionGoals.Protein">Protein (g)</label>
+                            <input asp-for="NutritionGoals.Protein" class="form-control" type="number" id="protein-input"/>
+                            <span asp-validation-for="NutritionGoals.Protein" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="NutritionGoals.Carbs">Carbs (g)</label>
+                            <input asp-for="NutritionGoals.Carbs" class="form-control" type="number" id="carbs-input"/>
+                            <span asp-validation-for="NutritionGoals.Carbs" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="NutritionGoals.Fat">Fat (g)</label>
+                            <input asp-for="NutritionGoals.Fat" class="form-control" type="number" id="fat-input"/>
+                            <span asp-validation-for="NutritionGoals.Fat" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-save"></i> Save Goals
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Dietary Tab -->
+    <div class="tab-content" id="dietary-tab">
+        <form asp-action="UpdateDietaryPreferences" asp-controller="Settings" method="post">
+            @Html.AntiForgeryToken()
+            <!-- Dietary Preferences Section -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <div class="section-icon dietary-icon">
+                        <i class="fas fa-apple-alt"></i>
+                    </div>
+                    <div class="section-title">
+                        <h3>Dietary Preferences</h3>
+                        <p>Select your dietary restrictions and preferences</p>
+                    </div>
+                </div>
+
+                <div class="section-content">
+                    <div class="dietary-options">
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Vegetarian") ? "selected" : "")" data-value="Vegetarian">
+                            <span class="dietary-emoji">🥬</span>
+                            <span class="dietary-label">Vegetarian</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Vegan") ? "selected" : "")" data-value="Vegan">
+                            <span class="dietary-emoji">🌱</span>
+                            <span class="dietary-label">Vegan</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Pescatarian") ? "selected" : "")" data-value="Pescatarian">
+                            <span class="dietary-emoji">🐟</span>
+                            <span class="dietary-label">Pescatarian</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Gluten-Free") ? "selected" : "")" data-value="Gluten-Free">
+                            <span class="dietary-emoji">🌾</span>
+                            <span class="dietary-label">Gluten-Free</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Dairy-Free") ? "selected" : "")" data-value="Dairy-Free">
+                            <span class="dietary-emoji">🥛</span>
+                            <span class="dietary-label">Dairy-Free</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Keto") ? "selected" : "")" data-value="Keto">
+                            <span class="dietary-emoji">🥑</span>
+                            <span class="dietary-label">Keto</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Paleo") ? "selected" : "")" data-value="Paleo">
+                            <span class="dietary-emoji">🥩</span>
+                            <span class="dietary-label">Paleo</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                        <div class="dietary-option @(Model.DietaryPrefs.SelectedPreferences.Contains("Low-Carb") ? "selected" : "")" data-value="Low-Carb">
+                            <span class="dietary-emoji">🍞</span>
+                            <span class="dietary-label">Low-Carb</span>
+                            <i class="fas fa-check check-icon"></i>
+                        </div>
+                    </div>
+                    <div id="dietary-preferences-hidden"></div>
+                </div>
+            </div>
+
+            <!-- Allergies Section -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <div class="section-icon allergy-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="section-title">
+                        <h3>Allergies & Intolerances</h3>
+                        <p>Important: We'll exclude these from all recommendations</p>
+                    </div>
+                </div>
+
+                <div class="section-content">
+                    <div class="tag-input-container">
+                        <div class="tags-list" id="allergies-list">
+                            @foreach (var allergy in Model.DietaryPrefs.Allergies)
+                            {
+                                <span class="tag allergy-tag">
+                                    <i class="fas fa-circle-exclamation"></i> @allergy
+                                    <button type="button" class="remove-tag" onclick="removeTag(this)">×</button>
+                                    <input type="hidden" name="Allergies" value="@allergy"/>
+                                </span>
+                            }
+                        </div>
+                        <div class="add-tag-input">
+                            <input type="text" id="allergy-input" placeholder="Enter an allergy (e.g., peanuts, dairy)"/>
+                            <button type="button" class="btn-add-tag" onclick="addAllergy()">Add</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disliked Ingredients Section -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <div class="section-icon dislike-icon">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="section-title">
+                        <h3>Disliked Ingredients</h3>
+                        <p>Ingredients you prefer to avoid (not allergies)</p>
+                    </div>
+                </div>
+
+                <div class="section-content">
+                    <div class="tag-input-container">
+                        <div class="tags-list" id="dislikes-list">
+                            @foreach (var dislike in Model.DietaryPrefs.DislikedIngredients)
+                            {
+                                <span class="tag dislike-tag">
+                                    @dislike
+                                    <button type="button" class="remove-tag" onclick="removeTag(this)">×</button>
+                                    <input type="hidden" name="DislikedIngredients" value="@dislike"/>
+                                </span>
+                            }
+                        </div>
+                        <div class="add-tag-input">
+                            <input type="text" id="dislike-input" placeholder="Enter an ingredient you dislike"/>
+                            <button type="button" class="btn-add-tag" onclick="addDislike()">Add</button>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-save"></i> Save Preferences
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Notifications Tab -->
+    <div class="tab-content" id="notifications-tab">
+        <div class="settings-section">
+            <div class="section-header">
+                <div class="section-icon notification-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="section-title">
+                    <h3>Notification Preferences</h3>
+                    <p>Manage how you want to receive updates</p>
+                </div>
+            </div>
+
+            <div class="section-content">
+                <div class="notification-item">
+                    <div class="notification-info">
+                        <h4>Meal Reminders</h4>
+                        <p>Get notified when it's time to eat</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div class="notification-info">
+                        <h4>Recipe Recommendations</h4>
+                        <p>Daily personalized recipe suggestions</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div class="notification-info">
+                        <h4>Low Stock Alerts</h4>
+                        <p>Alerts when ingredients are running low</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="notification-item">
+                    <div class="notification-info">
+                        <h4>Weekly Meal Plans</h4>
+                        <p>Receive meal plans every Sunday</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-save">
+                        <i class="fas fa-save"></i> Save Preferences
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Tab -->
+    <div class="tab-content" id="security-tab">
+        <div class="settings-section">
+            <div class="section-header">
+                <div class="section-icon security-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="section-title">
+                    <h3>Change Password</h3>
+                    <p>Update your password to keep your account secure</p>
+                </div>
+            </div>
+
+            <div class="section-content">
+                <form asp-area="Identity" asp-page="/Account/Manage/ChangePassword" method="post">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" class="form-control" placeholder="Enter current password" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" class="form-control" placeholder="Enter new password" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" class="form-control" placeholder="Confirm new password" required />
+                    </div>
+
+                    <div class="password-requirements">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Password must be at least 8 characters long and include letters and numbers.</span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-lock"></i> Update Password
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-section danger-zone">
+            <div class="section-header">
+                <div class="section-title">
+                    <h3>Danger Zone</h3>
+                    <p>Irreversible actions</p>
+                </div>
+            </div>
+
+            <div class="section-content">
+                <div class="danger-item">
+                    <div>
+                        <h4>Delete Account</h4>
+                        <p>Permanently delete your account and all data</p>
+                    </div>
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                        Delete Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Avatar Selection Modal -->
+<div id="avatarModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Choose Your Avatar</h2>
+            <span class="close" onclick="closeAvatarModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="avatars-grid">
+                <div class="avatar-option" data-avatar="avatar1" onclick="selectAvatar('avatar1')">
+                    <img src="~/lib/avatar1.png" alt="Avatar 1" />
+                </div>
+                <div class="avatar-option" data-avatar="avatar2" onclick="selectAvatar('avatar2')">
+                    <img src="~/lib/avatar2.png" alt="Avatar 2" />
+                </div>
+                <div class="avatar-option" data-avatar="avatar3" onclick="selectAvatar('avatar3')">
+                    <img src="~/lib/avatar3.png" alt="Avatar 3" />
+                </div>
+                <div class="avatar-option" data-avatar="avatar4" onclick="selectAvatar('avatar4')">
+                    <img src="~/lib/avatar4.png" alt="Avatar 4" />
+                </div>
+                <div class="avatar-option" data-avatar="avatar5" onclick="selectAvatar('avatar5')">
+                    <img src="~/lib/avatar5.png" alt="Avatar 5" />
+                </div>
+                <div class="avatar-option" data-avatar="avatar6" onclick="selectAvatar('avatar6')">
+                    <img src="~/lib/avatar6.png" alt="Avatar 6" />
+                </div>
+                <div class="avatar-option" data-avatar="avatar7" onclick="selectAvatar('avatar7')">
+                    <img src="~/lib/avatar7.png" alt="Avatar 7" />
+                </div>
+                <div class="avatar-option" data-avatar="avatar8" onclick="selectAvatar('avatar8')">
+                    <img src="~/lib/avatar8.png" alt="Avatar 8" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeAvatarModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="confirmAvatar()">Confirm</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

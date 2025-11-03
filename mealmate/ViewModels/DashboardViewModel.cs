@@ -5,6 +5,7 @@ namespace mealmate.Models.ViewModels
         // User Info
         public string UserFirstName { get; set; } = "User";
         public string UserInitials { get; set; } = "U";
+        public string ProfilePicture { get; set; } = "avatar1";
 
         // Stats
         public int FridgeItemsCount { get; set; }
