@@ -157,11 +157,17 @@ namespace mealmate.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ActivityLevel")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("BirthDate")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
@@ -206,11 +212,17 @@ namespace mealmate.Data.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ProfilePicture")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
@@ -221,6 +233,8 @@ namespace mealmate.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email");
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
@@ -229,6 +243,98 @@ namespace mealmate.Data.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("mealmate.Models.Allergy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DietaryPreferencesId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DietaryPreferencesId");
+
+                    b.ToTable("Allergies");
+                });
+
+            modelBuilder.Entity("mealmate.Models.DietaryPreferences", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ApplicationUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Preferences")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique();
+
+                    b.ToTable("DietaryPreferences");
+                });
+
+            modelBuilder.Entity("mealmate.Models.DislikedIngredient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DietaryPreferencesId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DietaryPreferencesId");
+
+                    b.ToTable("DislikedIngredients");
+                });
+
+            modelBuilder.Entity("mealmate.Models.NutritionGoals", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ApplicationUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Carbs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DailyCalories")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Fat")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Protein")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique();
+
+                    b.ToTable("NutritionGoals");
                 });
 
             modelBuilder.Entity("mealmate.Models.PantryItem", b =>
@@ -321,6 +427,50 @@ namespace mealmate.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("mealmate.Models.Allergy", b =>
+                {
+                    b.HasOne("mealmate.Models.DietaryPreferences", "DietaryPreferences")
+                        .WithMany("Allergies")
+                        .HasForeignKey("DietaryPreferencesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DietaryPreferences");
+                });
+
+            modelBuilder.Entity("mealmate.Models.DietaryPreferences", b =>
+                {
+                    b.HasOne("mealmate.Data.ApplicationUser", "ApplicationUser")
+                        .WithOne("DietaryPreferences")
+                        .HasForeignKey("mealmate.Models.DietaryPreferences", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
+            modelBuilder.Entity("mealmate.Models.DislikedIngredient", b =>
+                {
+                    b.HasOne("mealmate.Models.DietaryPreferences", "DietaryPreferences")
+                        .WithMany("DislikedIngredients")
+                        .HasForeignKey("DietaryPreferencesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DietaryPreferences");
+                });
+
+            modelBuilder.Entity("mealmate.Models.NutritionGoals", b =>
+                {
+                    b.HasOne("mealmate.Data.ApplicationUser", "ApplicationUser")
+                        .WithOne("NutritionGoals")
+                        .HasForeignKey("mealmate.Models.NutritionGoals", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApplicationUser");
+                });
+
             modelBuilder.Entity("mealmate.Models.PantryItem", b =>
                 {
                     b.HasOne("mealmate.Data.ApplicationUser", "User")
@@ -330,6 +480,20 @@ namespace mealmate.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("mealmate.Data.ApplicationUser", b =>
+                {
+                    b.Navigation("DietaryPreferences");
+
+                    b.Navigation("NutritionGoals");
+                });
+
+            modelBuilder.Entity("mealmate.Models.DietaryPreferences", b =>
+                {
+                    b.Navigation("Allergies");
+
+                    b.Navigation("DislikedIngredients");
                 });
 #pragma warning restore 612, 618
         }

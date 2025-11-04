@@ -29,6 +29,8 @@ namespace mealmate.Controllers
             {
                 FirstName = user.FirstName,
                 LastName = user.LastName,
+                ProfilePicture = user.ProfilePicture ?? "avatar1",
+
                 FridgeItems = items.Where(i => i.Type == PantryItemType.Pantry).ToList(),
                 PantryItems = items.Where(i => i.Type == PantryItemType.Fridge).ToList()
             };
@@ -50,13 +52,17 @@ namespace mealmate.Controllers
             if (existingItem != null && existingItem.Type == dto.Type)
             {
                 // Send info back to index
+                var user = await _userManager.FindByIdAsync(userId);
                 var items = await _pantry.GetPantryItemsByUserIdAsync(userId);
+                model.FirstName = user.FirstName;
+                model.LastName = user.LastName;
+                model.ProfilePicture = user.ProfilePicture ?? "avatar1";
                 model.PantryItems = items.ToList();
                 model.ExistingItemId = existingItem.Id;
                 model.ExistingItemName = existingItem.Name;
                 model.ExistingItemUnit = existingItem.Unit;
                 model.ExistingItemQuantity = existingItem.Quantity;
-                    
+
                 model.QuantityToAdd = dto.Quantity;
                 return View("Index", model);
             }

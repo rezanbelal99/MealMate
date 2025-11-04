@@ -31,8 +31,8 @@ namespace mealmate.Controllers
             var viewModel = new DashboardViewModel
             {
                 UserFirstName = user.FirstName ?? "User",
-                UserInitials = GetInitials(user.FirstName, user.LastName)
-
+                UserInitials = GetInitials(user.FirstName, user.LastName),
+                ProfilePicture = user.ProfilePicture ?? "avatar1"
             };
 
             return View(viewModel);

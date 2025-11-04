@@ -12,7 +12,14 @@
         <div class="d-flex align-items-start gap-3">
             <!-- Avatar -->
             <div class="user-avatar">
-                <span>@Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()</span>
+                @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+                {
+                    <img src="/lib/@(Model.ProfilePicture).png" alt="Profile Picture" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
+                }
+                else
+                {
+                    <span>@Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()</span>
+                }
             </div>
 
             <!-- User info + intro -->
