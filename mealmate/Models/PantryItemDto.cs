@@ -12,5 +12,6 @@ namespace mealmate.Models
 
         [Required(ErrorMessage = "Unit is required")]
         public string Unit { get; set; }
+        public PantryItemType Type { get; set; }
     }
 }

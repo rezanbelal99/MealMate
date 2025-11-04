@@ -15,6 +15,7 @@ namespace mealmate.Models
         public double QuantityToAdd { get; set; }
         
         public List<PantryItem> PantryItems { get; set; } = new();
+        public List<PantryItem> FridgeItems { get; set; } = new();
         public PantryItemDto NewItem { get; set; } = new();
         
     }
