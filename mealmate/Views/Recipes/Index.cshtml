@@ -1,0 +1,305 @@
+@model mealmate.ViewModels.RecipesViewModel
+@{
+    ViewData["Title"] = "Find Recipes";
+}
+
+<link rel="stylesheet" href="~/css/recipes.css" />
+
+<div class="recipes-container">
+    <!-- Header -->
+    <div class="recipes-header">
+        <div class="header-content">
+            <h1>Find Recipes</h1>
+            <p>Discover delicious recipes tailored to your needs</p>
+        </div>
+        <button class="btn-toggle-filters" id="toggleFilters">
+            <i class="fas fa-sliders-h"></i> Hide Filters <span class="filter-badge">@ViewBag.UserDietaryPreferences.Count</span>
+        </button>
+    </div>
+
+    <div class="recipes-content">
+        <!-- Filters Sidebar -->
+        <aside class="filters-sidebar" id="filtersSidebar">
+            <div class="filters-header">
+                <h3><i class="fas fa-filter"></i> Filters</h3>
+                <button class="btn-clear-filters" onclick="clearAllFilters()">Clear All</button>
+            </div>
+
+            <!-- Search Box -->
+            <div class="filter-section">
+                <label class="filter-label">Search Recipes</label>
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchQuery" class="search-input" placeholder="Search..." />
+                </div>
+            </div>
+
+            <!-- Calories per serving -->
+            <div class="filter-section">
+                <label class="filter-label">
+                    Calories per serving
+                    <span class="filter-value" id="caloriesValue">0 cal</span>
+                </label>
+                <input type="range" id="caloriesRange" min="0" max="1000" value="1000" class="range-slider" />
+            </div>
+
+            <!-- Cooking Time -->
+            <div class="filter-section">
+                <label class="filter-label">
+                    Cooking Time (minutes)
+                    <span class="filter-value" id="cookingTimeValue">55 min</span>
+                </label>
+                <input type="range" id="cookingTimeRange" min="0" max="180" value="55" class="range-slider" />
+            </div>
+
+            <!-- Difficulty Level -->
+            <div class="filter-section">
+                <label class="filter-label">Difficulty Level</label>
+                <select id="difficultyLevel" class="filter-select">
+                    <option value="">All Levels</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+
+            <!-- Dietary Restrictions -->
+            <div class="filter-section">
+                <label class="filter-label">Dietary Restrictions</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="dietary-checkbox" value="Vegetarian" />
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">🥬 Vegetarian</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="dietary-checkbox" value="Vegan" />
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">🌱 Vegan</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="dietary-checkbox" value="Gluten Free" />
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">🌾 Gluten-Free</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="dietary-checkbox" value="Dairy Free" />
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">🥛 Dairy-Free</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="dietary-checkbox" value="Ketogenic" />
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">🥑 Nut-Free</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="dietary-checkbox" value="Low Carb" />
+                        <span class="checkbox-custom"></span>
+                        <span class="checkbox-text">🍞 Low-Carb</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Must Include Ingredients -->
+            <div class="filter-section">
+                <div class="filter-label-with-button">
+                    <div class="filter-label-text">
+                        Must Include Ingredients
+                        <i class="fas fa-info-circle" title="Add ingredients you want in your recipes"></i>
+                    </div>
+                    <button class="btn-import-pantry" onclick="importFromPantry()" title="Import from your pantry">
+                        <i class="fas fa-box"></i> Pantry
+                    </button>
+                </div>
+                <div class="tags-container" id="includeIngredientsTags"></div>
+                <div class="ingredient-input-group">
+                    <input type="text" id="includeIngredientInput" placeholder="e.g., Chicken" class="ingredient-input" />
+                    <button class="btn-add-ingredient" onclick="addIncludeIngredient()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Exclude Ingredients (Allergies) -->
+            <div class="filter-section">
+                <label class="filter-label exclude-label">
+                    Exclude Ingredients (Allergies)
+                    <i class="fas fa-exclamation-circle" title="These ingredients will be excluded from recipes"></i>
+                </label>
+                <div class="tags-container" id="excludeIngredientsTags"></div>
+                <div class="ingredient-input-group">
+                    <input type="text" id="excludeIngredientInput" placeholder="e.g., Peanuts" class="ingredient-input" />
+                    <button class="btn-add-ingredient exclude" onclick="addExcludeIngredient()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="recipes-main">
+            <!-- Results Header -->
+            <div class="results-header">
+                <div class="results-count">
+                    Found <strong id="resultsCount">@Model.TotalResults</strong> recipes
+                </div>
+                <div class="sort-dropdown">
+                    <label for="sortBy">Most Relevant</label>
+                    <select id="sortBy" class="sort-select">
+                        <option value="popularity">Most Relevant</option>
+                        <option value="healthiness">Healthiest</option>
+                        <option value="time">Quickest</option>
+                        <option value="random">Random</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Searching for recipes...</p>
+            </div>
+
+            <!-- Recipes Grid -->
+            <div class="recipes-grid" id="recipesGrid">
+                @foreach (var recipe in Model.Recipes)
+                {
+                    <div class="recipe-card" data-recipe-id="@recipe.Id">
+                        <div class="recipe-image-container">
+                            <img src="@recipe.Image" alt="@recipe.Title" class="recipe-image" />
+                            <button class="btn-favorite" onclick="toggleFavorite(this)">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            @if (recipe.Vegetarian || recipe.Vegan)
+                            {
+                                <span class="recipe-badge badge-diet">
+                                    @if (recipe.Vegan)
+                                    {
+                                        <text>Vegan</text>
+                                    }
+                                    else if (recipe.Vegetarian)
+                                    {
+                                        <text>Vegetarian</text>
+                                    }
+                                </span>
+                            }
+                            @if (recipe.GlutenFree)
+                            {
+                                <span class="recipe-badge badge-gluten">Gluten-Free</span>
+                            }
+                        </div>
+                        <div class="recipe-content">
+                            <h3 class="recipe-title">@recipe.Title</h3>
+                            <p class="recipe-description">@(recipe.Summary.Length > 80 ? recipe.Summary.Substring(0, 80) + "..." : recipe.Summary)</p>
+
+                            <div class="recipe-stats">
+                                <div class="stat">
+                                    <i class="fas fa-fire"></i>
+                                    <div class="stat-info">
+                                        <strong>@recipe.Calories</strong>
+                                        <span>cal</span>
+                                    </div>
+                                </div>
+                                <div class="stat">
+                                    <i class="fas fa-clock"></i>
+                                    <div class="stat-info">
+                                        <strong>@recipe.ReadyInMinutes</strong>
+                                        <span>min</span>
+                                    </div>
+                                </div>
+                                <div class="stat">
+                                    <i class="fas fa-utensils"></i>
+                                    <div class="stat-info">
+                                        <strong>@recipe.Servings</strong>
+                                        <span>servings</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="recipe-footer">
+                                <span class="difficulty-badge difficulty-@recipe.Difficulty.ToLower()">@recipe.Difficulty</span>
+                                <button class="btn-view-recipe" onclick="viewRecipeDetails(@recipe.Id)">
+                                    View Recipe
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- No Results -->
+            <div class="no-results" id="noResults" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>No recipes found</h3>
+                <p>Try adjusting your filters or search criteria</p>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Recipe Detail Modal -->
+<div class="modal" id="recipeDetailModal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2 id="modalRecipeTitle">Recipe Details</h2>
+            <button class="btn-close-modal" onclick="closeRecipeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="modalRecipeBody">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Loading recipe details...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add to Meal Modal -->
+<div class="modal" id="addToMealModal">
+    <div class="modal-content modal-small">
+        <div class="modal-header">
+            <h3>Add to Meal Plan</h3>
+            <button class="btn-close-modal" onclick="closeAddToMealModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p>Choose which meal to add this recipe to:</p>
+            <div class="meal-type-grid">
+                <button class="btn-meal-type" onclick="addToMealType('breakfast')">
+                    <i class="fas fa-coffee"></i>
+                    <span>Breakfast</span>
+                </button>
+                <button class="btn-meal-type" onclick="addToMealType('lunch')">
+                    <i class="fas fa-hamburger"></i>
+                    <span>Lunch</span>
+                </button>
+                <button class="btn-meal-type" onclick="addToMealType('dinner')">
+                    <i class="fas fa-utensils"></i>
+                    <span>Dinner</span>
+                </button>
+                <button class="btn-meal-type" onclick="addToMealType('snack')">
+                    <i class="fas fa-cookie"></i>
+                    <span>Snack</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/recipes.js"></script>
+    <script>
+        // Initialize with user preferences
+        const userCalories = @ViewBag.UserCalories;
+        const userDietaryPreferences = @Html.Raw(Json.Serialize(ViewBag.UserDietaryPreferences));
+        const userAllergies = @Html.Raw(Json.Serialize(ViewBag.UserAllergies));
+        const userDislikedIngredients = @Html.Raw(Json.Serialize(ViewBag.UserDislikedIngredients));
+
+        // Initialize filters on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFiltersWithUserPreferences();
+        });
+    </script>
+}
