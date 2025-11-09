@@ -19,7 +19,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
         // Krev ikke bekreftet e-post
-        options.SignIn.RequireConfirmedAccount = false;
+        options.SignIn.RequireConfirmedAccount = true;
         options.User.RequireUniqueEmail = true;
 
         // Lockout-innstillinger
@@ -32,6 +32,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddScoped<IPantryService, PantryService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<ISpoonacularService, SpoonacularService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<IEmailSender, mealmate.Services.EmailSender>();
 
