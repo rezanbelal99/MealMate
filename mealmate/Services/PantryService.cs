@@ -19,6 +19,14 @@ namespace mealmate.Services
             _db.PantryItems.Add(item);
             await _db.SaveChangesAsync();
         }
+        
+        public async Task<IEnumerable<PantryItem>> GetItemsByUserAndTypeAsync(string userId, PantryItemType type)
+        {
+            return await _db.PantryItems
+                .Where(p => p.UserId == userId && p.Type == type)
+                .OrderBy(p => p.Name)
+                .ToListAsync();
+        }
 
         public async Task DeletePantryItemAsync(int id, string userId)
         {

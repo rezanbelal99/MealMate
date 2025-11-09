@@ -5,6 +5,12 @@ using mealmate.Data; // for ApplicationUser
 namespace mealmate.Models
 {
     
+    
+    public enum PantryItemType
+    {
+        Fridge,
+        Pantry
+    }
     public class PantryItem
     {
         public int Id { get; set; }
@@ -23,7 +29,7 @@ namespace mealmate.Models
         //public Unit Unit { get; set; }
         public string Unit { get; set; }
         
-        
+        public PantryItemType Type { get; set; } 
 
         public DateTime? ExpiryDate { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
