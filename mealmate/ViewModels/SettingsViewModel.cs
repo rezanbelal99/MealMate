@@ -8,6 +8,8 @@ namespace mealmate.ViewModels
         public PhysicalStatsViewModel PhysicalStats { get; set; }
         public NutritionGoalsViewModel NutritionGoals { get; set; }
         public DietaryPreferencesViewModel DietaryPrefs { get; set; }
+        public ChangePasswordViewModel ChangePasswordModel { get; set; } = new ChangePasswordViewModel();
+
     }
 
     public class PersonalInfoViewModel
@@ -81,5 +83,26 @@ namespace mealmate.ViewModels
         public List<string> SelectedPreferences { get; set; } = new List<string>();
         public List<string> Allergies { get; set; } = new List<string>();
         public List<string> DislikedIngredients { get; set; } = new List<string>();
+    }
+    
+    public class ChangePasswordViewModel
+    {
+        [Required]
+        [DataType(DataType.Password)]
+        [Display(Name = "Current Password")]
+        public string CurrentPassword { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        [Display(Name = "New Password")]
+        public string NewPassword { get; set; } = string.Empty;
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirm New Password")]
+        [Compare("NewPassword", ErrorMessage = "The new password and confirmation do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+        
+        
     }
 }
