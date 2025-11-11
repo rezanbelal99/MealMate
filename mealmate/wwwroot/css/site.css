@@ -2626,11 +2626,23 @@ input:checked + .toggle-slider:before {
 
 
 /* ===== Navbar Style ===== */
-.meal-navbar {
-    background: #1a202c;
-    color: #e5e7eb;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-    flex-shrink: 0;
+
+/* ===== Spacing for fixed navbar ===== */
+body {
+    padding-top: 70px; 
+}
+
+@media (max-width: 576px) {
+    body {
+        padding-top: 90px;
+    }
+
+    .meal-navbar {
+        background: #1a202c;
+        color: #e5e7eb;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        flex-shrink: 0;
+    }
 }
 
 /* Logo */
