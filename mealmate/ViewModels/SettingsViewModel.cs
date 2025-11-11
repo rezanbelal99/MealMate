@@ -2,12 +2,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace mealmate.ViewModels
 {
+    
     public class SettingsViewModel
     {
-        public PersonalInfoViewModel PersonalInfo { get; set; }
-        public PhysicalStatsViewModel PhysicalStats { get; set; }
-        public NutritionGoalsViewModel NutritionGoals { get; set; }
-        public DietaryPreferencesViewModel DietaryPrefs { get; set; }
+        public PersonalInfoViewModel PersonalInfo { get; set; } = new PersonalInfoViewModel();
+        public PhysicalStatsViewModel PhysicalStats { get; set; } = new PhysicalStatsViewModel();
+        public NutritionGoalsViewModel NutritionGoals { get; set; } = new NutritionGoalsViewModel();
+        public DietaryPreferencesViewModel DietaryPrefs { get; set; } = new DietaryPreferencesViewModel();
         public ChangePasswordViewModel ChangePasswordModel { get; set; } = new ChangePasswordViewModel();
 
     }
@@ -93,7 +94,7 @@ namespace mealmate.ViewModels
         public string CurrentPassword { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 6)]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} characters long.", MinimumLength = 8)]
         [DataType(DataType.Password)]
         [Display(Name = "New Password")]
         public string NewPassword { get; set; } = string.Empty;
@@ -105,4 +106,6 @@ namespace mealmate.ViewModels
         
         
     }
+    
+    
 }

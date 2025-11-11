@@ -338,7 +338,7 @@ namespace mealmate.Controllers
         }
         
         //Setting/Security
-        [HttpPost]
+        [HttpPost ("Settings")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
         {
