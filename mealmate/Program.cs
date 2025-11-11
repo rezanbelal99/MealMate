@@ -18,14 +18,19 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
-        // Krev ikke bekreftet e-post
+        
+        options.Password.RequiredLength = 6; 
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireDigit = true;
+        options.Password.RequireNonAlphanumeric = true;
         options.SignIn.RequireConfirmedAccount = true;
         options.User.RequireUniqueEmail = true;
 
-        // Lockout-innstillinger
-        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromHours(2); // 2 timers sperre
-        options.Lockout.MaxFailedAccessAttempts = 5; // Maks 5 mislykkede forsøk
-        options.Lockout.AllowedForNewUsers = true; // Gjelder også nye brukere
+       
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromHours(2); 
+        options.Lockout.MaxFailedAccessAttempts = 5; 
+        options.Lockout.AllowedForNewUsers = true; 
     })
 
     .AddRoles<IdentityRole>()

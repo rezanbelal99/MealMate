@@ -69,4 +69,8 @@ namespace mealmate.Models
         [ForeignKey("DietaryPreferencesId")]
         public DietaryPreferences DietaryPreferences { get; set; }
     }
+    
+    
+    
+    
 }

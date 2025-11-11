@@ -336,5 +336,80 @@ namespace mealmate.Controllers
             var allowed = new[] { "avatar1","avatar2","avatar3","avatar4","avatar5","avatar6","avatar7","avatar8" };
             return !string.IsNullOrWhiteSpace(value) && allowed.Contains(value, StringComparer.OrdinalIgnoreCase);
         }
+        
+        //Setting/Security
+        [HttpPost ("Settings")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                TempData["Error"] = "Current password is incorrect.";
+                return RedirectToAction("Index", new { tab = "security" });
+            }
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                TempData["Error"] = "User not found.";
+                return RedirectToAction("Index", new { tab = "security" });
+            }
+            var passwordCheck = await _userManager.CheckPasswordAsync(user, model.CurrentPassword);
+            if (!passwordCheck)
+            {
+                ModelState.AddModelError("ChangePasswordModel.CurrentPassword", "Current password is incorrect.");
+                return View("Index", new SettingsViewModel { ChangePasswordModel = model});
+            }
+
+            var result = await _userManager.ChangePasswordAsync(user, model.CurrentPassword, model.NewPassword);
+
+            if (result.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                TempData["Success"] = "Password updated successfully!";
+            }
+            else
+            {
+                TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+            }
+
+            return RedirectToAction("Index", new { tab = "security" });
+        }
+        
+        //Danger Zone
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                TempData["Error"] = "User not found.";
+                return RedirectToAction("Index", new { tab = "security" });
+            }
+
+            var pantryItems = _context.PantryItems.Where(p => p.UserId == user.Id);
+            _context.PantryItems.RemoveRange(pantryItems);
+
+            /*var recipes = _context.Recipes.Where(r => r.UserId == user.Id);
+            _context.Recipes.RemoveRange(recipes);*/
+
+            var result = await _userManager.DeleteAsync(user);
+
+            if (result.Succeeded)
+            {
+                await _signInManager.SignOutAsync();
+                TempData["Success"] = "Your account and all data have been deleted.";
+                return RedirectToAction("Index", "Home");
+            }
+            else
+            {
+                TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+                return RedirectToAction("Index", new { tab = "security" });
+            }
+        }
     }
-}
+    
+    }
+    
+
