@@ -1,0 +1,35 @@
+namespace mealmate.ViewModels;
+
+public class MyMealsViewModel
+{
+    public GoalsViewModel Goals { get; set; } = new GoalsViewModel();
+    public CurrentIntakeViewModel Current { get; set; } = new CurrentIntakeViewModel();
+    public List<StockItemViewModel> PantryItems { get; set; } = new List<StockItemViewModel>();
+    public List<string> Allergies { get; set; } = new();
+    public List<string> SelectedPreferences { get; set; } = new List<string>();
+    public DietaryPreferencesViewModel DietaryPreferences { get; set; } = new DietaryPreferencesViewModel();
+}
+
+public class GoalsViewModel
+{
+    public int DailyCalories { get; set; }
+    public int Protein { get; set; }
+    public int Carbs { get; set; }
+    public int Fat { get; set; }
+}
+
+public class CurrentIntakeViewModel
+{
+    public int Calories { get; set; }
+    public int Protein { get; set; }
+    public int Carbs { get; set; }
+    public int Fat { get; set; }
+}
+
+public class StockItemViewModel
+{
+    public string Name { get; set; }
+    public double Quantity { get; set; } 
+    public string Type { get; set; }
+    public string Unit { get; set; }
+}

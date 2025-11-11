@@ -3,6 +3,16 @@
     Layout = "_Layout";
 }
 
+
+@{
+    var caloriesPercent = Math.Min(100, Math.Round((double)Model.Current.Calories / Model.Goals.DailyCalories * 100));
+    var proteinPercent = Math.Min(100, Math.Round((double)Model.Current.Protein / Model.Goals.Protein * 100));
+    var carbsPercent = Math.Min(100, Math.Round((double)Model.Current.Carbs / Model.Goals.Carbs * 100));
+    var fatPercent = Math.Min(100, Math.Round((double)Model.Current.Fat / Model.Goals.Fat * 100));
+}
+
+
+
 <link rel="stylesheet" href="~/css/mymeals.css" />
 
 <div class="meals-container">
@@ -27,67 +37,74 @@
         </div>
         <button class="arrow-btn">&gt;</button>
     </div>
+    
+    
+   <!-- DAILY NUTRITION -->
+<div class="nutrition-section fullwidth-section">
+    <h2>Daily Nutrition</h2>
+    <p class="section-subtitle">Track your macros and calories</p>
 
-    <!-- DAILY NUTRITION -->
-    <div class="nutrition-section fullwidth-section">
-        <h2>Daily Nutrition</h2>
-        <p class="section-subtitle">Track your macros and calories</p>
-
-        <!-- Calories -->
-        <div class="nutrition-calories">
-            <div class="nutrition-row">
-                <span>🔥 Calories</span>
-                <span>
-                    <span class="macro-current">1420</span>
-                    <span class="macro-total">/2000 kcal</span>
-                </span>
-            </div>
-            <div class="progress-bg">
-                <div class="progress-fill calories"></div>
-            </div>
-            <div class="nutrition-row small">
-                <span>71%</span>
-                <span>580 left</span>
-            </div>
-        </div>
-
-        <!-- Macros -->
-        <div class="macros">
-            <div class="macro-item">
-                <h4>💪 Protein</h4>
-                <p>
-                    <span class="macro-current">85g</span>
-                    <span class="macro-total">/150g</span>
-                </p>
-                <div class="progress-bg small">
-                    <div class="progress-fill protein"></div>
-                </div>
-                <span class="macro-value">57%</span>
-            </div>
-            <div class="macro-item">
-                <h4>🍞 Carbs</h4>
-                <p>
-                    <span class="macro-current">140g</span>
-                    <span class="macro-total">/200g</span>
-                </p>
-                <div class="progress-bg small">
-                    <div class="progress-fill carbs"></div>
-                </div>
-                <span class="macro-value">70%</span>
-            </div>
-            <div class="macro-item">
-                <h4>🥑 Fats</h4>
-                <p>
-                    <span class="macro-current">45g</span>
-                    <span class="macro-total">/65g</span>
-                </p>
-                <div class="progress-bg small">
-                    <div class="progress-fill fats"></div>
-                </div>
-                <span class="macro-value">69%</span>
-            </div>
-        </div>
+   <!-- Calories -->
+<div class="nutrition-calories">
+    <div class="nutrition-row">
+        <span>🔥 Calories</span>
+        <span>
+            <span class="macro-current">@Model.Current.Calories</span>
+            <span class="macro-total">/@Model.Goals.DailyCalories kcal</span>
+        </span>
     </div>
+    <div class="progress-bg">
+        <div class="progress-fill calories @(Model.Current.Calories > Model.Goals.DailyCalories ? "over-goal" : "")"
+             style="width:@caloriesPercent%;"></div>
+    </div>
+    <div class="nutrition-row small">
+        <span>@caloriesPercent%</span>
+        <span>@(Model.Goals.DailyCalories - Model.Current.Calories) calories left</span>
+    </div>
+</div>
+
+<!-- Macros -->
+<div class="macros">
+    <div class="macro-item">
+        <h4>💪 Protein</h4>
+        <p>
+            <span class="macro-current fw-bold">@Model.Current.Protein g</span>
+            <span class="macro-total"> / @Model.Goals.Protein g</span>
+        </p>
+        <div class="progress-bg small">
+            <div class="progress-fill protein @(Model.Current.Protein > Model.Goals.Protein ? "over-goal" : "")"
+                 style="width:@proteinPercent%;"></div>
+        </div>
+        <span class="macro-value">@proteinPercent%</span>
+    </div>
+
+    <div class="macro-item">
+        <h4>🍞 Carbs</h4>
+        <p>
+            <span class="macro-current fw-bold">@Model.Current.Carbs g</span>
+            <span class="macro-total"> / @Model.Goals.Carbs g</span>
+        </p>
+        <div class="progress-bg small">
+            <div class="progress-fill carbs @(Model.Current.Carbs > Model.Goals.Carbs ? "over-goal" : "")"
+                 style="width:@carbsPercent%;"></div>
+        </div>
+        <span class="macro-value">@carbsPercent%</span>
+    </div>
+
+    <div class="macro-item">
+        <h4>🥑 Fats</h4>
+        <p>
+            <span class="macro-current fw-bold">@Model.Current.Fat g</span>
+            <span class="macro-total"> / @Model.Goals.Fat g</span>
+        </p>
+        <div class="progress-bg small">
+            <div class="progress-fill fats @(Model.Current.Fat > Model.Goals.Fat ? "over-goal" : "")"
+                 style="width:@fatPercent%;"></div>
+        </div>
+        <span class="macro-value">@fatPercent%</span>
+    </div>
+</div>
+</div>
 
     <!-- MEAL TABS -->
     <div class="meal-tabs fullwidth-section">
