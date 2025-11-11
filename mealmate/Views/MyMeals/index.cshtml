@@ -1,0 +1,251 @@
+﻿@{
+    ViewBag.Title = "My Meals";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/mymeals.css" />
+
+<div class="meals-container">
+    <!-- HEADER -->
+    <div class="meals-header">
+        <div class="header-left">
+            <h1>My Meals</h1>
+            <p>Personalized meal plan based on your ingredients</p>
+        </div>
+        <div class="header-right">
+            <button class="calendar-btn">📅 Meal Calendar</button>
+            <button class="save-btn">💾 Save Plan</button>
+        </div>
+    </div>
+
+    <!-- DATE SECTION -->
+    <div class="date-section">
+        <button class="arrow-btn">&lt;</button>
+        <div>
+            <p class="date-title">Today</p>
+            <p class="date-value">November 11, 2025</p>
+        </div>
+        <button class="arrow-btn">&gt;</button>
+    </div>
+
+    <!-- DAILY NUTRITION -->
+    <div class="nutrition-section fullwidth-section">
+        <h2>Daily Nutrition</h2>
+        <p class="section-subtitle">Track your macros and calories</p>
+
+        <!-- Calories -->
+        <div class="nutrition-calories">
+            <div class="nutrition-row">
+                <span>🔥 Calories</span>
+                <span>
+                    <span class="macro-current">1420</span>
+                    <span class="macro-total">/2000 kcal</span>
+                </span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill calories"></div>
+            </div>
+            <div class="nutrition-row small">
+                <span>71%</span>
+                <span>580 left</span>
+            </div>
+        </div>
+
+        <!-- Macros -->
+        <div class="macros">
+            <div class="macro-item">
+                <h4>💪 Protein</h4>
+                <p>
+                    <span class="macro-current">85g</span>
+                    <span class="macro-total">/150g</span>
+                </p>
+                <div class="progress-bg small">
+                    <div class="progress-fill protein"></div>
+                </div>
+                <span class="macro-value">57%</span>
+            </div>
+            <div class="macro-item">
+                <h4>🍞 Carbs</h4>
+                <p>
+                    <span class="macro-current">140g</span>
+                    <span class="macro-total">/200g</span>
+                </p>
+                <div class="progress-bg small">
+                    <div class="progress-fill carbs"></div>
+                </div>
+                <span class="macro-value">70%</span>
+            </div>
+            <div class="macro-item">
+                <h4>🥑 Fats</h4>
+                <p>
+                    <span class="macro-current">45g</span>
+                    <span class="macro-total">/65g</span>
+                </p>
+                <div class="progress-bg small">
+                    <div class="progress-fill fats"></div>
+                </div>
+                <span class="macro-value">69%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEAL TABS -->
+    <div class="meal-tabs fullwidth-section">
+        <div class="tab" data-meal="Breakfast">
+            <h3>🍳</h3>
+            <span class="meal-name">Breakfast</span>
+            <p>7:00 - 9:00 AM</p>
+        </div>
+        <div class="tab" data-meal="Lunch">
+            <h3>🥗</h3>
+            <span class="meal-name">Lunch</span>
+            <p>12:00 - 2:00 PM</p>
+        </div>
+        <div class="tab" data-meal="Dinner">
+            <h3>🍝</h3>
+            <span class="meal-name">Dinner</span>
+            <p>6:00 - 8:00 PM</p>
+        </div>
+        <div class="tab" data-meal="Snacks">
+            <h3>🍎</h3>
+            <span class="meal-name">Snacks</span>
+            <p>Anytime</p>
+        </div>
+    </div>
+
+    <!-- RECOMMENDATIONS -->
+    <div class="recipes-section fullwidth-section" id="recommendations">
+        <div class="recipes-header">
+            <div>
+                <h2 id="recommendationsTitle">Recommendations</h2>
+                <p id="recommendationsSubtitle">Based on your available ingredients</p>
+            </div>
+            <div class="carousel-controls">
+                <button class="arrow left">←</button>
+                <button class="arrow right">→</button>
+            </div>
+        </div>
+        <div class="recipes-container" id="recipesContainer"></div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        // Recipe data
+        const recipesData = [
+            { title: "Avocado Toast", time: "15 min", calories: 420, match: 100, ingredients: "4/6 available", image: "...", meal: "Breakfast" },
+            { title: "Greek Yogurt Parfait", time: "10 min", calories: 320, match: 83, ingredients: "5/6 available", image: "...", meal: "Breakfast" },
+            { title: "Fluffy Pancakes", time: "20 min", calories: 480, match: 75, ingredients: "6/8 available", image: "...", meal: "Breakfast" },
+            { title: "Chicken Caesar Salad", time: "20 min", calories: 420, match: 90, ingredients: "5/7 available", image: "...", meal: "Lunch" },
+            { title: "Quinoa Veggie Bowl", time: "18 min", calories: 380, match: 80, ingredients: "6/8 available", image: "...", meal: "Lunch" },
+            { title: "Grilled Salmon", time: "25 min", calories: 600, match: 92, ingredients: "7/8 available", image: "...", meal: "Dinner" },
+            { title: "Pasta Bolognese", time: "30 min", calories: 650, match: 85, ingredients: "6/8 available", image: "...", meal: "Dinner" },
+            { title: "Apple & Peanut Butter", time: "5 min", calories: 220, match: 98, ingredients: "2/2 available", image: "...", meal: "Snacks" },
+            { title: "Hummus & Veggie Sticks", time: "8 min", calories: 180, match: 88, ingredients: "4/5 available", image: "...", meal: "Snacks" }
+        ];
+
+        // Colors for each meal
+        const colors = { Breakfast:"#f97316", Lunch:"#3b82f6", Dinner:"#e08f07", Snacks:"#a855f7" };
+        const tabBgColors = { Breakfast:"#fff7ed", Lunch:"#eff6ff", Dinner:"#fcf9d7", Snacks:"#faf5ff" };
+
+        let currentMeal = "Breakfast";
+        let currentPage = 0;
+        const pageSize = 3;
+
+        function getFilteredRecipes(meal) {
+            return recipesData.filter(r => r.meal === meal);
+        }
+
+        function renderRecipes() {
+            const container = document.getElementById("recipesContainer");
+            const list = getFilteredRecipes(currentMeal);
+            const color = colors[currentMeal];
+            const start = currentPage * pageSize;
+            let pageItems = list.slice(start, start + pageSize);
+            if (pageItems.length < pageSize) pageItems.push(...list.slice(0, pageSize - pageItems.length));
+
+            container.innerHTML = pageItems.map(r => `
+            <div class="recipe-card">
+                <img src="${r.image}" alt="${r.title}">
+                <span class="match-badge" style="background:${color}">${r.match}% Match</span>
+                <div class="recipe-info">
+                    <h3>${r.title}</h3>
+                    <div class="meta">
+                        <span>⏱ ${r.time}</span>
+                        <span>🔥 ${r.calories} cal</span>
+                    </div>
+                    <p>Ingredients: ${r.ingredients}</p>
+                    <button style="border-color:${color}; color:${color}; background: transparent">View Recipe</button>
+                </div>
+            </div>
+        `).join("");
+
+            document.getElementById("recommendationsTitle").textContent = `${currentMeal} Recommendations`;
+            document.getElementById("recommendationsTitle").style.color = color;
+        }
+
+        // Automatically set active tab based on time of day
+        function setTabBasedOnTime() {
+            const now = new Date();
+            const hour = now.getHours();
+
+            if (hour >= 7 && hour < 10) currentMeal = "Breakfast";
+            else if (hour >= 12 && hour < 14) currentMeal = "Lunch";
+            else if (hour >= 18 && hour < 20) currentMeal = "Dinner";
+            else currentMeal = "Snacks";
+
+            currentPage = 0;
+
+            document.querySelectorAll(".tab").forEach(tab => {
+                tab.style.background = "transparent";
+                tab.style.border = "2px solid #d1d5db";
+                tab.querySelector("h3").style.color = "#111827";
+            });
+
+            const activeTab = document.querySelector(`.tab[data-meal="${currentMeal}"]`);
+            if (activeTab) {
+                const color = colors[currentMeal];
+                const bgColor = tabBgColors[currentMeal];
+                activeTab.style.border = `2px solid ${color}`;
+                activeTab.querySelector("h3").style.color = color;
+                activeTab.style.background = bgColor;
+            }
+        }
+
+        // Handle tab clicks
+        document.querySelectorAll(".tab").forEach(tab => {
+            tab.addEventListener("click", () => {
+                document.querySelectorAll(".tab").forEach(t => {
+                    t.style.background = "transparent";
+                    t.style.border = "2px solid #d1d5db";
+                    t.querySelector("h3").style.color = "#111827";
+                });
+                currentMeal = tab.dataset.meal;
+                currentPage = 0;
+                const color = colors[currentMeal];
+                const bgColor = tabBgColors[currentMeal];
+                tab.style.border = `2px solid ${color}`;
+                tab.querySelector("h3").style.color = color;
+                tab.style.background = bgColor;
+                renderRecipes();
+            });
+        });
+
+        // Carousel controls
+        document.querySelector(".arrow.right").addEventListener("click", () => {
+            const len = getFilteredRecipes(currentMeal).length;
+            currentPage = (currentPage + 1) % Math.ceil(len / pageSize);
+            renderRecipes();
+        });
+        document.querySelector(".arrow.left").addEventListener("click", () => {
+            const len = getFilteredRecipes(currentMeal).length;
+            currentPage = (currentPage - 1 + Math.ceil(len / pageSize)) % Math.ceil(len / pageSize);
+            renderRecipes();
+        });
+
+        // Initialize
+        setTabBasedOnTime();
+        renderRecipes();
+    });
+</script>
