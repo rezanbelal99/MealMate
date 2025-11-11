@@ -29,7 +29,7 @@
 </head>
 <body>
 <header>
-    <nav class="navbar navbar-expand-sm navbar-dark meal-navbar">
+    <nav class="navbar navbar-expand-sm navbar-dark meal-navbar fixed-top">
         <div class="container-fluid">
 
             <!-- Logo & App Name -->
@@ -59,8 +59,8 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Meals" ? "active" : "")"
-                               asp-controller="Meals" asp-action="Index">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MyMeals" ? "active" : "")"
+                               asp-controller="MyMeals" asp-action="Index">
                                 <i class="bi bi-egg-fried me-1"></i> My Meals </a>
                         </li>
                         <li class="nav-item">
