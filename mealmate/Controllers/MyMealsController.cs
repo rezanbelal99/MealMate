@@ -6,6 +6,10 @@ using mealmate.Data;
 using mealmate.Models;
 using mealmate.Services;
 using mealmate.ViewModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace mealmate.Controllers;
 
@@ -34,9 +38,7 @@ public class MyMealsController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
-        {
             return RedirectToAction("Login", "Account");
-        }
 
         // Fetch nutrition goals or use default
         var goals = await _context.NutritionGoals
@@ -62,15 +64,42 @@ public class MyMealsController : Controller
                 Unit = p.Unit
             }).ToList();
 
-        // Fetch dietary preferences and allergies
+        // 🔹 Debug / logging pantry items
+        foreach (var item in stockItems)
+        {
+            Console.WriteLine($"Item: {item.Name}, Qty: {item.Quantity}, Unit: {item.Unit}, Type: {item.Type}");
+        }
+
+        // Allergy items
         var dietaryPrefs = await _context.DietaryPreferences
             .Include(d => d.Allergies)
             .FirstOrDefaultAsync(d => d.ApplicationUserId == user.Id);
 
-        var allergyNames = dietaryPrefs?.Allergies.Select(a => a.Name).ToList() ?? new List<string>();
+        var allergyNames = dietaryPrefs?.Allergies
+            .Select(a => a.Name)
+            .ToList() ?? new List<string>();
+
+        // 🔹 Debug allergies
+        foreach (var allergy in allergyNames)
+        {
+            Console.WriteLine($"Allergy: {allergy}");
+        }
+
+        // SelectedPreferences
         var selectedPreferences = dietaryPrefs?.Preferences ?? new List<string>();
 
+        // 🔹 Debug preferences
+        foreach (var pref in selectedPreferences)
+        {
+            Console.WriteLine($"Preference: {pref}");
+        }
+
         // Simulated current intake
+        var currentCalories = 1420;
+        var currentProtein = 85;
+        var currentCarbs = 140;
+        var currentFat = 45;
+
         var viewModel = new MyMealsViewModel
         {
             Goals = new GoalsViewModel
@@ -82,10 +111,10 @@ public class MyMealsController : Controller
             },
             Current = new CurrentIntakeViewModel
             {
-                Calories = 1420,
-                Protein = 85,
-                Carbs = 140,
-                Fat = 45
+                Calories = currentCalories,
+                Protein = currentProtein,
+                Carbs = currentCarbs,
+                Fat = currentFat
             },
             PantryItems = stockItems,
             DietaryPreferences = new DietaryPreferencesViewModel
@@ -100,7 +129,7 @@ public class MyMealsController : Controller
 
     // POST: MyMeals/Search
     [HttpPost]
-    [AllowAnonymous] // Remove if login required
+    [AllowAnonymous]
     public async Task<IActionResult> Search([FromBody] RecipeFilterViewModel filters)
     {
         try
@@ -123,8 +152,8 @@ public class MyMealsController : Controller
     }
 
     // GET: MyMeals/TestMealRecipes?mealType=breakfast
-    [AllowAnonymous]
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> TestMealRecipes(string mealType)
     {
         if (string.IsNullOrEmpty(mealType))

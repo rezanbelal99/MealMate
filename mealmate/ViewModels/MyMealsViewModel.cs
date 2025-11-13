@@ -35,7 +35,6 @@ public class StockItemViewModel
     public string Unit { get; set; }
 }
 
-    // Enkel oppskriftsmodell
     public class RecipeViewModel
     {
         public int Id { get; set; }
@@ -45,4 +44,3 @@ public class StockItemViewModel
         public int Servings { get; set; }
         public double Calories { get; set; }
     }
-}
