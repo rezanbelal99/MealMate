@@ -134,6 +134,9 @@ body {
     font-size: 0.8rem;
     color: #6b7280;
 }
+.progress-fill.over-goal {
+    background-color: #ff4d4d;
+}
 
 /* =============== MACROS =============== */
 .macros {
@@ -256,7 +259,16 @@ body {
 .arrow:hover {
     background: #f3f4f6;
 }
+.recipes-carousel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    position: relative;
+}
+
 .recipes-container {
+    flex: 1;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 24px;
@@ -321,3 +333,4 @@ body {
     background: #f97316;
     color: white;
 }
+

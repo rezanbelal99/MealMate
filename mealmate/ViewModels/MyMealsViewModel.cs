@@ -8,23 +8,24 @@ public class MyMealsViewModel
     public List<string> Allergies { get; set; } = new();
     public List<string> SelectedPreferences { get; set; } = new List<string>();
     public DietaryPreferencesViewModel DietaryPreferences { get; set; } = new DietaryPreferencesViewModel();
+    public Dictionary<string, List<RecipeViewModel>>? MealRecommendations { get; set; }
 }
 
-public class GoalsViewModel
-{
-    public int DailyCalories { get; set; }
-    public int Protein { get; set; }
-    public int Carbs { get; set; }
-    public int Fat { get; set; }
-}
+    public class GoalsViewModel
+    {
+        public int DailyCalories { get; set; }
+        public int Protein { get; set; }
+        public int Carbs { get; set; }
+        public int Fat { get; set; }
+    }
 
-public class CurrentIntakeViewModel
-{
-    public int Calories { get; set; }
-    public int Protein { get; set; }
-    public int Carbs { get; set; }
-    public int Fat { get; set; }
-}
+    public class CurrentIntakeViewModel
+    {
+        public int Calories { get; set; }
+        public int Protein { get; set; }
+        public int Carbs { get; set; }
+        public int Fat { get; set; }
+    }
 
 public class StockItemViewModel
 {
@@ -33,3 +34,13 @@ public class StockItemViewModel
     public string Type { get; set; }
     public string Unit { get; set; }
 }
+
+    public class RecipeViewModel
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = "";
+        public string Image { get; set; } = "";
+        public int ReadyInMinutes { get; set; }
+        public int Servings { get; set; }
+        public double Calories { get; set; }
+    }
