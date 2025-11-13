@@ -16,6 +16,8 @@ namespace mealmate.Services
             _httpClient.BaseAddress = new Uri("https://api.spoonacular.com/");
             _apiKey = configuration["Spoonacular:ApiKey"] ?? "";
             _logger = logger;
+            _logger.LogInformation($"Spoonacular API key loaded: {_apiKey.Substring(0, 5)}...");
+
         }
 
         public async Task<RecipesViewModel> SearchRecipesAsync(RecipeFilterViewModel filters, int offset = 0, int number = 12)
@@ -35,21 +37,20 @@ namespace mealmate.Services
                 {
                     queryParams.Add($"query={Uri.EscapeDataString(filters.SearchQuery)}");
                 }
+                
+                if (!string.IsNullOrWhiteSpace(filters.Type))
+                {
+                    queryParams.Add($"type={Uri.EscapeDataString(filters.Type)}");
+                }
 
                 if (filters.MaxCalories.HasValue)
-                {
                     queryParams.Add($"maxCalories={filters.MaxCalories.Value}");
-                }
 
                 if (filters.MinCalories.HasValue)
-                {
                     queryParams.Add($"minCalories={filters.MinCalories.Value}");
-                }
 
                 if (filters.MaxTime.HasValue)
-                {
                     queryParams.Add($"maxReadyTime={filters.MaxTime.Value}");
-                }
 
                 if (filters.DietaryRestrictions != null && filters.DietaryRestrictions.Any())
                 {
@@ -70,9 +71,7 @@ namespace mealmate.Services
                 }
 
                 if (!string.IsNullOrWhiteSpace(filters.SortBy))
-                {
                     queryParams.Add($"sort={filters.SortBy}");
-                }
 
                 var query = string.Join("&", queryParams);
                 var response = await _httpClient.GetAsync($"recipes/complexSearch?{query}");
@@ -84,17 +83,12 @@ namespace mealmate.Services
                 }
 
                 var content = await response.Content.ReadAsStringAsync();
-                var options = new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                };
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
                 var apiResponse = JsonSerializer.Deserialize<SpoonacularSearchResponse>(content, options);
 
                 if (apiResponse == null || apiResponse.Results == null)
-                {
                     return new RecipesViewModel();
-                }
 
                 var recipes = apiResponse.Results.Select(r => new RecipeCardViewModel
                 {
@@ -141,17 +135,10 @@ namespace mealmate.Services
                 }
 
                 var content = await response.Content.ReadAsStringAsync();
-                var options = new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                };
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
                 var recipe = JsonSerializer.Deserialize<SpoonacularRecipeDetail>(content, options);
-
-                if (recipe == null)
-                {
-                    return null;
-                }
+                if (recipe == null) return null;
 
                 var detail = new RecipeDetailViewModel
                 {
@@ -211,7 +198,6 @@ namespace mealmate.Services
         private int GetCaloriesFromNutrition(SpoonacularNutrition nutrition)
         {
             if (nutrition?.Nutrients == null) return 0;
-
             var calories = nutrition.Nutrients.FirstOrDefault(n => n.Name == "Calories");
             return calories != null ? (int)calories.Amount : 0;
         }
@@ -219,7 +205,6 @@ namespace mealmate.Services
         private int GetCaloriesFromNutritionDetail(SpoonacularNutritionDetail nutrition)
         {
             if (nutrition?.Nutrients == null) return 0;
-
             var calories = nutrition.Nutrients.FirstOrDefault(n => n.Name == "Calories");
             return calories != null ? (int)calories.Amount : 0;
         }
@@ -227,7 +212,6 @@ namespace mealmate.Services
         private int GetNutrientValue(SpoonacularNutritionDetail nutrition, string nutrientName)
         {
             if (nutrition?.Nutrients == null) return 0;
-
             var nutrient = nutrition.Nutrients.FirstOrDefault(n => n.Name == nutrientName);
             return nutrient != null ? (int)nutrient.Amount : 0;
         }
@@ -242,8 +226,6 @@ namespace mealmate.Services
         private string CleanHtmlTags(string html)
         {
             if (string.IsNullOrEmpty(html)) return "";
-
-            // Simple HTML tag removal
             return System.Text.RegularExpressions.Regex.Replace(html, "<.*?>", " ")
                 .Replace("&nbsp;", " ")
                 .Replace("&amp;", "&")
@@ -253,7 +235,8 @@ namespace mealmate.Services
         }
     }
 
-    // Spoonacular API response models
+    #region Spoonacular API response models
+
     public class SpoonacularSearchResponse
     {
         public List<SpoonacularRecipe> Results { get; set; }
@@ -335,4 +318,6 @@ namespace mealmate.Services
     {
         public List<SpoonacularNutrient> Nutrients { get; set; }
     }
+
+    #endregion
 }

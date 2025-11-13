@@ -38,6 +38,8 @@ namespace mealmate.ViewModels
         public List<string> IncludeIngredients { get; set; } = new List<string>();
         public List<string> ExcludeIngredients { get; set; } = new List<string>();
         public string SortBy { get; set; } = "popularity";
+        
+        public string? Type { get; set; }
     }
 
     public class RecipeDetailViewModel
