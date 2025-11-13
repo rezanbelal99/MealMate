@@ -165,6 +165,9 @@ body {
     margin-left: 2px;
 }
 
+.progress-fill.over-goal {
+    background-color: #ff4d4d; 
+}
 /* =============== MEAL TABS =============== */
 .meal-tabs {
     display: flex;

@@ -1,18 +1,15 @@
-﻿namespace mealmate.ViewModels
+namespace mealmate.ViewModels;
+
+public class MyMealsViewModel
 {
-    public class MyMealsViewModel
-    {
-        // Mål for brukeren
-        public GoalsViewModel Goals { get; set; } = new GoalsViewModel();
-
-        // Dagens inntak
-        public CurrentIntakeViewModel Current { get; set; } = new CurrentIntakeViewModel();
-
-        // Oppskrifter for hvert måltidstype
-        public Dictionary<string, List<RecipeViewModel>>? MealRecommendations { get; set; }
-        // Nøkkel: "Breakfast", "Lunch", "Dinner", "Snacks"
-        // Verdi: liste av oppskrifter for den typen
-    }
+    public GoalsViewModel Goals { get; set; } = new GoalsViewModel();
+    public CurrentIntakeViewModel Current { get; set; } = new CurrentIntakeViewModel();
+    public List<StockItemViewModel> PantryItems { get; set; } = new List<StockItemViewModel>();
+    public List<string> Allergies { get; set; } = new();
+    public List<string> SelectedPreferences { get; set; } = new List<string>();
+    public DietaryPreferencesViewModel DietaryPreferences { get; set; } = new DietaryPreferencesViewModel();
+    public Dictionary<string, List<RecipeViewModel>>? MealRecommendations { get; set; }
+}
 
     public class GoalsViewModel
     {
@@ -29,6 +26,14 @@
         public int Carbs { get; set; }
         public int Fat { get; set; }
     }
+
+public class StockItemViewModel
+{
+    public string Name { get; set; }
+    public double Quantity { get; set; } 
+    public string Type { get; set; }
+    public string Unit { get; set; }
+}
 
     // Enkel oppskriftsmodell
     public class RecipeViewModel
