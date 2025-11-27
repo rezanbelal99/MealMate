@@ -16,6 +16,9 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<DietaryPreferences> DietaryPreferences { get; set; }
     public DbSet<Allergy> Allergies { get; set; }
     public DbSet<DislikedIngredient> DislikedIngredients { get; set; }
+    public DbSet<SavedRecipe> SavedRecipes { get; set; }
+    public DbSet<Recipe> Recipes { get; set; }
+    public DbSet<Meal> Meals { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
