@@ -6,8 +6,8 @@ body {
     color: #1f2937;
 }
 :root {
-    --tab-color: #3b82f6;   
-    --tab-rgb: 59,130,246;  
+    --tab-color: #3b82f6;
+    --tab-rgb: 59,130,246;
 }
 
 .meals-container {
@@ -32,13 +32,7 @@ body {
     color: #6b7280;
     font-size: 0.9rem;
 }
-.header-right button {
-    border: none;
-    border-radius: 10px;
-    padding: 8px 14px;
-    cursor: pointer;
-    font-size: 0.9rem;
-}
+
 .calendar-btn {
     background: #fff;
     border: 1px solid #e5e7eb;
@@ -73,8 +67,6 @@ body {
 }
 .arrow-btn:hover {
     border-color: #9ca3af;
-    background: transparent;
-    color: #111827;
 }
 .date-title {
     text-align: center;
@@ -102,14 +94,25 @@ body {
     margin-bottom: 20px;
 }
 
-/* =============== NUTRITION =============== */
+/* =============== DAILY NUTRITION =============== */
+.nutrition-section.fullwidth-section {
+    padding: 16px ;
+    margin-bottom: 24px ;
+}
+
 .nutrition-calories {
     background: #fff7ed;
-    padding: 18px;
+    padding: 12px ;
     border-radius: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
     box-shadow: 0 2px 6px rgba(249,115,22,0.2);
 }
+
+.nutrition-name {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
 .nutrition-row {
     display: flex;
     justify-content: space-between;
@@ -119,7 +122,7 @@ body {
     background: #fee2e2;
     height: 8px;
     border-radius: 999px;
-    margin: 8px 0;
+    margin: 6px 0;
 }
 .progress-fill {
     height: 8px;
@@ -144,30 +147,74 @@ body {
     gap: 16px;
     flex-wrap: wrap;
 }
+
 .macro-item {
     flex: 1;
     border-radius: 12px;
-    padding: 30px;
+    padding: 16px ;
     color: #1f2937;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
 }
-.macro-item:nth-child(1) { background: #eff6ff; }
-.macro-item:nth-child(2) { background: #fcf9d7; }
-.macro-item:nth-child(3) { background: #faf5ff; }
 
-.macro-current {
-    color: #000;
+/* Background for each macro card */
+.macro-item:nth-child(1) { background: #eff6ff; } /* Protein */
+.macro-item:nth-child(2) { background: #fcf9d7; } /* Carbs */
+.macro-item:nth-child(3) { background: #faf5ff; } /* Fats */
+
+/* Flex for name + value on same line */
+.macro-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px; 
+}
+
+/* Name */
+.macro-name {
     font-weight: 600;
+    font-size: 1rem;
 }
-.macro-total {
-    color: #6b7280;
-    font-weight: 500;
-    margin-left: 2px;
+
+/* Values on the right */
+.macro-current-value {
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
 }
+
+.macro-current-value .current {
+    font-weight: 600;
+    color: #111827;
+}
+
+.macro-current-value .total {
+    font-weight: 500;    
+    color: #6b7280;       
+    margin-left: 4px;
+}
+
+/* Progress bar */
+.progress-bg.small {
+    height: 6px ;
+    border-radius: 999px;
+    background: #e5e7eb;
+    margin-top: 6px;
+}
+
+.progress-fill {
+    height: 6px ;
+    border-radius: 999px;
+}
+
+.progress-fill.calories { background: #fb923c; }
+.progress-fill.protein { background: #3b82f6; }
+.progress-fill.carbs   { background: #f59e0b; }
+.progress-fill.fats    { background: #a855f7; }
 
 .progress-fill.over-goal {
-    background-color: #ff4d4d; 
+    background-color: #ff4d4d;
 }
+
 /* =============== MEAL TABS =============== */
 .meal-tabs {
     display: flex;
@@ -193,7 +240,7 @@ body {
     color: #1f2937;
 }
 
-/* Aktiv tab */
+/* Active tab */
 .tab.active.theme {
     color: var(--tab-color);
     background-color: rgba(var(--tab-rgb),0.1);
@@ -206,42 +253,38 @@ body {
     opacity: 0.85;
 }
 
-/* Ikon */
 .tab h3 {
     font-size: 1.4rem;
     margin-bottom: 6px;
 }
 
-/* Måltidsnavn */
 .tab span.meal-name {
     font-weight: 600;
-    margin-bottom: 4px;
     font-size: 1rem;
 }
 
-/* Tiden */
-.tab p {
-    font-size: 0.9rem;
-    color: #6b7280 !important;
-    margin: 0;
+/* =============== RECIPES =============== */
+.recipes-section.fullwidth-section {
+    padding: 36px;
+    margin-top: 30px ;
 }
 
-/* =============== RECIPES =============== */
 .recipes-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 14px;
 }
+
 .recipes-header h2 {
     color: #f97316;
-    font-size: 1.5rem;
-    margin-bottom: 4px;
+    font-size: 1.8rem ;
 }
 .recipes-header p {
     color: #6b7280;
-    font-size: 1rem;
+    font-size: 1.1rem ;
 }
+
 .carousel-controls {
     display: flex;
     gap: 8px;
@@ -259,36 +302,31 @@ body {
 .arrow:hover {
     background: #f3f4f6;
 }
-.recipes-carousel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    position: relative;
-}
 
 .recipes-container {
-    flex: 1;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 24px;
+    gap: 32px ;
 }
+
 .recipe-card {
     background: white;
-    border-radius: 16px;
+    border-radius: 18px ;
     overflow: hidden;
+    transform: scale(1.05);
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-    position: relative;
     transition: 0.2s;
 }
 .recipe-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-3px) scale(1.05);
 }
+
 .recipe-card img {
     width: 100%;
-    height: 180px;
+    height: 240px ;
     object-fit: cover;
 }
+
 .match-badge {
     position: absolute;
     top: 10px;
@@ -299,25 +337,25 @@ body {
     font-size: 0.75rem;
     border-radius: 8px;
 }
+
 .recipe-info {
     padding: 14px;
 }
 .recipe-info h3 {
-    font-size: 1rem;
+    font-size: 1.1rem ;
     margin-bottom: 4px;
+}
+.recipe-info p {
+    font-size: 0.9rem ;
+    margin-bottom: 12px;
 }
 .meta {
     display: flex;
     gap: 12px;
-    color: #6b7280;
     font-size: 0.9rem;
-    margin-bottom: 6px;
+    color: #6b7280;
 }
-.recipe-info p {
-    font-size: 0.85rem;
-    color: #374151;
-    margin-bottom: 12px;
-}
+
 .recipe-info button {
     width: 100%;
     background: transparent;
@@ -327,10 +365,8 @@ body {
     padding: 8px 0;
     cursor: pointer;
     font-weight: 500;
-    transition: all 0.3s ease;
 }
 .recipe-info button:hover {
     background: #f97316;
     color: white;
 }
-
