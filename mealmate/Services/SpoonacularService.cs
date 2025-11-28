@@ -195,55 +195,6 @@ namespace mealmate.Services
             }
         }
 
-        public async Task<List<RecipeViewModel>> GetTrendingRecipesAsync(int number = 6)
-        {
-            try
-            {
-                var queryParams = new List<string>
-                {
-                    $"apiKey={_apiKey}",
-                    $"number={number}",
-                    "sort=popularity",
-                    "sortDirection=desc",
-                    "addRecipeNutrition=true"
-                };
-
-                var query = string.Join("&", queryParams);
-                var response = await _httpClient.GetAsync($"recipes/complexSearch?{query}");
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    _logger.LogError($"Spoonacular API error: {response.StatusCode}");
-                    return new List<RecipeViewModel>();
-                }
-
-                var content = await response.Content.ReadAsStringAsync();
-                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-
-                var apiResponse = JsonSerializer.Deserialize<SpoonacularSearchResponse>(content, options);
-
-                if (apiResponse == null || apiResponse.Results == null)
-                    return new List<RecipeViewModel>();
-
-                var recipes = apiResponse.Results.Select(r => new RecipeViewModel
-                {
-                    Id = r.Id,
-                    Title = r.Title,
-                    Image = r.Image,
-                    ReadyInMinutes = r.ReadyInMinutes,
-                    Servings = r.Servings,
-                    Calories = GetCaloriesFromNutrition(r.Nutrition)
-                }).ToList();
-
-                return recipes;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting trending recipes");
-                return new List<RecipeViewModel>();
-            }
-        }
-
         private int GetCaloriesFromNutrition(SpoonacularNutrition nutrition)
         {
             if (nutrition?.Nutrients == null) return 0;

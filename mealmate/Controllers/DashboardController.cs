@@ -107,23 +107,6 @@ namespace mealmate.Controllers
                 _logger.LogError(ex, "Error fetching recommended recipes");
             }
 
-            // Get trending recipes
-            var trendingRecipes = new List<mealmate.Models.ViewModels.TrendingRecipeViewModel>();
-            try
-            {
-                var trending = await _spoonacularService.GetTrendingRecipesAsync(4);
-                trendingRecipes = trending.Select(r => new mealmate.Models.ViewModels.TrendingRecipeViewModel
-                {
-                    Id = r.Id,
-                    Name = r.Title,
-                    PopularityCount = $"{r.Servings}+ servings" // Using servings as a popularity indicator
-                }).ToList();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error fetching trending recipes");
-            }
-
             var viewModel = new DashboardViewModel
             {
                 UserFirstName = user.FirstName ?? "User",
@@ -134,11 +117,45 @@ namespace mealmate.Controllers
                 SavedRecipesCount = savedRecipesCount,
                 CookedThisWeek = cookedThisWeek,
                 RecommendedRecipes = recommendedRecipes,
-                LowStockItems = lowStockItems,
-                TrendingRecipes = trendingRecipes
+                LowStockItems = lowStockItems
             };
 
             return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SearchRecipes(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query) || query.Length < 2)
+            {
+                return Json(new { recipes = new List<object>() });
+            }
+
+            try
+            {
+                var filters = new RecipeFilterViewModel
+                {
+                    SearchQuery = query
+                };
+
+                var result = await _spoonacularService.SearchRecipesAsync(filters, 0, 5);
+
+                var recipes = result.Recipes.Select(r => new
+                {
+                    id = r.Id,
+                    title = r.Title,
+                    image = r.Image,
+                    readyInMinutes = r.ReadyInMinutes,
+                    calories = r.Calories
+                }).ToList();
+
+                return Json(new { recipes });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error searching recipes");
+                return Json(new { recipes = new List<object>() });
+            }
         }
 
         private string GetInitials(string? firstName, string? lastName)
@@ -220,17 +237,6 @@ namespace mealmate.Controllers
                 new LowStockItemViewModel { Name = "Milk", Icon = "🥛", Quantity = "0.5 liters", StockPercentage = 30 },
                 new LowStockItemViewModel { Name = "Eggs", Icon = "🥚", Quantity = "2 pieces", StockPercentage = 20 },
                 new LowStockItemViewModel { Name = "Rice", Icon = "🍚", Quantity = "200 grams", StockPercentage = 25 }
-            };
-        }
-
-        private List<TrendingRecipeViewModel> GetSampleTrendingRecipes()
-        {
-            return new List<TrendingRecipeViewModel>
-            {
-                new TrendingRecipeViewModel { Name = "Avocado Toast", PopularityCount = "2.3k" },
-                new TrendingRecipeViewModel { Name = "Smoothie Bowl", PopularityCount = "1.8k" },
-                new TrendingRecipeViewModel { Name = "Grilled Cheese", PopularityCount = "1.5k" },
-                new TrendingRecipeViewModel { Name = "Caesar Salad", PopularityCount = "1.2k" }
             };
         }
 

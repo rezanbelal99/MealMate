@@ -29,9 +29,15 @@
 
     <!-- Search Bar -->
     <div class="search-container">
-        <form asp-controller="Recipes" asp-action="Search" method="get">
-            <input type="text" name="query" class="search-input" placeholder="Search for recipes, ingredients, or cuisines...">
-        </form>
+        <div class="search-wrapper">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" id="recipe-search" class="search-input" placeholder="Search for recipes, ingredients, or cuisines..." autocomplete="off">
+            <div id="search-results" class="search-results" style="display: none;"></div>
+            <div id="search-loading" class="search-loading" style="display: none;">Searching...</div>
+        </div>
     </div>
 
     <!-- Stats Cards -->
@@ -219,54 +225,254 @@
                     <button class="restock-btn" onclick="location.href='@Url.Action("Index", "Profile")'">+ Restock Items</button>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
 
-            <!-- Trending Recipes -->
-            <div class="section-card trending-section">
-                <div class="section-header">
-                    <div class="section-title-wrapper">
-                        <div class="section-icon purple-bg">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white">
-                                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
-                                <polyline points="16 7 22 7 22 13"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3>Trending Recipes</h3>
-                            <p class="section-subtitle">Popular this week</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="trending-list">
-                    @for (int i = 0; i < Model.TrendingRecipes.Count; i++)
-                    {
-                        var recipe = Model.TrendingRecipes[i];
-                        <div class="trending-item">
-                            <div class="trending-rank">@(i + 1)</div>
-                            <div class="trending-name">@recipe.Name</div>
-                            <div class="trending-stats">
-                                <span>@recipe.PopularityCount</span>
-                                <span class="fire-icon">🔥</span>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-
-            <!-- Weekly Cooking Goal -->
-            <div class="section-card goal-section">
-                <div class="goal-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="white">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                    </svg>
-                </div>
-                <h3>Weekly Cooking Goal</h3>
-                <p class="goal-progress-text">@Model.CookedThisWeek out of @Model.WeeklyGoal meals</p>
-                <div class="goal-progress-bar">
-                    <div class="goal-progress-fill" style="width: @Model.GoalPercentage%"></div>
-                </div>
-                <p class="goal-message">Keep going! You're doing great! 🎉</p>
+<!-- Recipe Detail Modal -->
+<div class="modal" id="recipeDetailModal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2 id="modalRecipeTitle">Recipe Details</h2>
+            <button class="btn-close-modal" onclick="closeRecipeModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="modalRecipeBody">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Loading recipe details...</p>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+<script>
+    (function() {
+        const searchInput = document.getElementById('recipe-search');
+        const searchResults = document.getElementById('search-results');
+        const searchLoading = document.getElementById('search-loading');
+        let debounceTimer;
+
+        // Debounce function to limit API calls
+        function debounce(func, delay) {
+            return function(...args) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => func.apply(this, args), delay);
+            };
+        }
+
+        // Search recipes function
+        async function searchRecipes(query) {
+            if (!query || query.length < 2) {
+                searchResults.style.display = 'none';
+                searchLoading.style.display = 'none';
+                return;
+            }
+
+            // Show loading indicator
+            searchLoading.style.display = 'block';
+            searchResults.style.display = 'none';
+
+            try {
+                const response = await fetch(`@Url.Action("SearchRecipes", "Dashboard")?query=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                // Hide loading indicator
+                searchLoading.style.display = 'none';
+
+                if (data.recipes && data.recipes.length > 0) {
+                    displayResults(data.recipes);
+                } else {
+                    displayNoResults();
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                searchLoading.style.display = 'none';
+                displayError();
+            }
+        }
+
+        // Display search results
+        function displayResults(recipes) {
+            let html = '';
+            recipes.forEach(recipe => {
+                html += `
+                    <div class="search-result-item" onclick="viewRecipeDetails(${recipe.id}); document.getElementById('search-results').style.display='none';" style="cursor: pointer;">
+                        <img src="${recipe.image}" alt="${recipe.title}" class="search-result-image">
+                        <div class="search-result-info">
+                            <div class="search-result-title">${recipe.title}</div>
+                            <div class="search-result-meta">
+                                <span>⏱ ${recipe.readyInMinutes} min</span>
+                                ${recipe.calories > 0 ? `<span>🔥 ${recipe.calories} cal</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            searchResults.innerHTML = html;
+            searchResults.style.display = 'block';
+        }
+
+        // Display no results message
+        function displayNoResults() {
+            searchResults.innerHTML = '<div class="search-no-results">No recipes found. Try different keywords.</div>';
+            searchResults.style.display = 'block';
+        }
+
+        // Display error message
+        function displayError() {
+            searchResults.innerHTML = '<div class="search-error">Something went wrong. Please try again.</div>';
+            searchResults.style.display = 'block';
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', debounce(function(e) {
+            searchRecipes(e.target.value);
+        }, 300));
+
+        // Close results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.search-wrapper')) {
+                searchResults.style.display = 'none';
+            }
+        });
+
+        // Reopen results when clicking on input if there are results
+        searchInput.addEventListener('focus', function() {
+            if (searchResults.innerHTML && searchInput.value.length >= 2) {
+                searchResults.style.display = 'block';
+            }
+        });
+    })();
+
+    // Recipe Details Modal Functions
+    let currentRecipeId = null;
+
+    async function viewRecipeDetails(recipeId) {
+        currentRecipeId = recipeId;
+        const modal = document.getElementById('recipeDetailModal');
+        const modalBody = document.getElementById('modalRecipeBody');
+
+        // Show modal with loading spinner
+        modal.classList.add('show');
+        modalBody.innerHTML = `
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Loading recipe details...</p>
+            </div>
+        `;
+
+        try {
+            const response = await fetch(`/Recipes/GetRecipeDetails?id=${recipeId}`);
+            const result = await response.json();
+
+            if (result.success && result.data) {
+                displayRecipeDetails(result.data);
+            } else {
+                modalBody.innerHTML = '<p>Error loading recipe details. Please try again.</p>';
+            }
+        } catch (error) {
+            console.error('Error loading recipe details:', error);
+            modalBody.innerHTML = '<p>Error loading recipe details. Please try again.</p>';
+        }
+    }
+
+    function displayRecipeDetails(recipe) {
+        const modalTitle = document.getElementById('modalRecipeTitle');
+        const modalBody = document.getElementById('modalRecipeBody');
+
+        modalTitle.textContent = recipe.title;
+
+        let dietsHtml = '';
+        if (recipe.diets && recipe.diets.length > 0) {
+            dietsHtml = recipe.diets.map(diet =>
+                `<span class="recipe-badge badge-diet">${diet}</span>`
+            ).join('');
+        }
+
+        let ingredientsHtml = '';
+        if (recipe.ingredients && recipe.ingredients.length > 0) {
+            ingredientsHtml = recipe.ingredients.map(ingredient => `
+                <div class="ingredient-item">
+                    <img src="${ingredient.image}" alt="${ingredient.name}" class="ingredient-icon" />
+                    <div class="ingredient-info">
+                        <div class="ingredient-name">${ingredient.name}</div>
+                        <div class="ingredient-amount">${ingredient.amount} ${ingredient.unit}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let instructionsHtml = '';
+        if (recipe.instructions && recipe.instructions.length > 0) {
+            instructionsHtml = recipe.instructions.map((instruction, index) => `
+                <div class="instruction-step">
+                    <div class="step-number">${index + 1}</div>
+                    <div class="step-content">${instruction.step}</div>
+                </div>
+            `).join('');
+        }
+
+        modalBody.innerHTML = `
+            <div class="recipe-detail-container">
+                <div class="recipe-detail-header">
+                    <img src="${recipe.image}" alt="${recipe.title}" class="recipe-detail-image" />
+                    <div class="recipe-detail-info">
+                        <div class="recipe-badges">
+                            ${dietsHtml}
+                        </div>
+                        <div class="recipe-stats">
+                            <div class="stat-item">
+                                <i class="fas fa-clock"></i>
+                                <span>${recipe.readyInMinutes} min</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-users"></i>
+                                <span>${recipe.servings} servings</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-fire"></i>
+                                <span>${recipe.calories} cal</span>
+                            </div>
+                        </div>
+                        <div class="recipe-summary">
+                            ${recipe.summary}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recipe-detail-sections">
+                    <div class="detail-section">
+                        <h3><i class="fas fa-list-ul"></i> Ingredients</h3>
+                        <div class="ingredients-list">
+                            ${ingredientsHtml}
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3><i class="fas fa-clipboard-list"></i> Instructions</h3>
+                        <div class="instructions-list">
+                            ${instructionsHtml}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function closeRecipeModal() {
+        const modal = document.getElementById('recipeDetailModal');
+        modal.classList.remove('show');
+    }
+
+    // Close modal when clicking outside
+    document.addEventListener('click', function(e) {
+        const modal = document.getElementById('recipeDetailModal');
+        if (e.target === modal) {
+            closeRecipeModal();
+        }
+    });
+</script>
+}
