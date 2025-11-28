@@ -3,15 +3,12 @@
     Layout = "_Layout";
 }
 
-
 @{
     var caloriesPercent = Math.Min(100, Math.Round((double)Model.Current.Calories / Model.Goals.DailyCalories * 100));
     var proteinPercent = Math.Min(100, Math.Round((double)Model.Current.Protein / Model.Goals.Protein * 100));
     var carbsPercent = Math.Min(100, Math.Round((double)Model.Current.Carbs / Model.Goals.Carbs * 100));
     var fatPercent = Math.Min(100, Math.Round((double)Model.Current.Fat / Model.Goals.Fat * 100));
 }
-
-
 
 <link rel="stylesheet" href="~/css/mymeals.css" />
 
@@ -22,10 +19,6 @@
             <h1>My Meals</h1>
             <p>Personalized meal plan based on your ingredients</p>
         </div>
-        <div class="header-right">
-            <button class="calendar-btn">📅 Meal Calendar</button>
-            <button class="save-btn">💾 Save Plan</button>
-        </div>
     </div>
 
     <!-- DATE SECTION -->
@@ -33,78 +26,84 @@
         <button class="arrow-btn">&lt;</button>
         <div>
             <p class="date-title">Today</p>
-            <p class="date-value">November 11, 2025</p>
+            <p class="date-value" id="currentDate"></p>
         </div>
         <button class="arrow-btn">&gt;</button>
     </div>
-    
-    
-   <!-- DAILY NUTRITION -->
-<div class="nutrition-section fullwidth-section">
-    <h2>Daily Nutrition</h2>
-    <p class="section-subtitle">Track your macros and calories</p>
 
-   <!-- Calories -->
-<div class="nutrition-calories">
-    <div class="nutrition-row">
-        <span>🔥 Calories</span>
-        <span>
-            <span class="macro-current">@Model.Current.Calories</span>
-            <span class="macro-total">/@Model.Goals.DailyCalories kcal</span>
-        </span>
-    </div>
-    <div class="progress-bg">
-        <div class="progress-fill calories @(Model.Current.Calories > Model.Goals.DailyCalories ? "over-goal" : "")"
-             style="width:@caloriesPercent%;"></div>
-    </div>
-    <div class="nutrition-row small">
-        <span>@caloriesPercent%</span>
-        <span>@(Model.Goals.DailyCalories - Model.Current.Calories) calories left</span>
-    </div>
-</div>
+    <!-- DAILY NUTRITION -->
+    <div class="nutrition-section fullwidth-section">
+        <h2>Daily Nutrition</h2>
+        <p class="section-subtitle">Track your macros and calories</p>
 
-<!-- Macros -->
-<div class="macros">
-    <div class="macro-item">
-        <h4>💪 Protein</h4>
-        <p>
-            <span class="macro-current fw-bold">@Model.Current.Protein g</span>
-            <span class="macro-total"> / @Model.Goals.Protein g</span>
-        </p>
-        <div class="progress-bg small">
-            <div class="progress-fill protein @(Model.Current.Protein > Model.Goals.Protein ? "over-goal" : "")"
-                 style="width:@proteinPercent%;"></div>
+        <!-- Calories -->
+        <div class="nutrition-calories">
+            <div class="nutrition-row">
+                <span class="nutrition-name">🔥 Calories</span>
+                <span class="macro-current-value">
+                        <span class="current">@Model.Current.Calories</span>
+                        <span class="total">/@Model.Goals.DailyCalories kcal</span>
+                    </span>
+                
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill calories @(Model.Current.Calories > Model.Goals.DailyCalories ? "over-goal" : "")"
+                     style="width:@caloriesPercent%;"></div>
+            </div>
+            <div class="nutrition-row small">
+                <span>@caloriesPercent%</span>
+                <span>@(Model.Goals.DailyCalories - Model.Current.Calories) calories left</span>
+            </div>
         </div>
-        <span class="macro-value">@proteinPercent%</span>
-    </div>
 
-    <div class="macro-item">
-        <h4>🍞 Carbs</h4>
-        <p>
-            <span class="macro-current fw-bold">@Model.Current.Carbs g</span>
-            <span class="macro-total"> / @Model.Goals.Carbs g</span>
-        </p>
-        <div class="progress-bg small">
-            <div class="progress-fill carbs @(Model.Current.Carbs > Model.Goals.Carbs ? "over-goal" : "")"
-                 style="width:@carbsPercent%;"></div>
-        </div>
-        <span class="macro-value">@carbsPercent%</span>
-    </div>
+        <!-- Macros -->
+        <div class="macros">
+            <!-- Protein -->
+            <div class="macro-item">
+                <div class="macro-row">
+                    <span class="macro-name">💪 Protein</span>
+                    <span class="macro-current-value">
+                        <span class="current">@Model.Current.Protein g</span>
+                        <span class="total">/ @Model.Goals.Protein g</span>
+                    </span>
+                </div>
+                <div class="progress-bg small">
+                    <div class="progress-fill protein @(Model.Current.Protein > Model.Goals.Protein ? "over-goal" : "")"
+                         style="width:@proteinPercent%;"></div>
+                </div>
+            </div>
 
-    <div class="macro-item">
-        <h4>🥑 Fats</h4>
-        <p>
-            <span class="macro-current fw-bold">@Model.Current.Fat g</span>
-            <span class="macro-total"> / @Model.Goals.Fat g</span>
-        </p>
-        <div class="progress-bg small">
-            <div class="progress-fill fats @(Model.Current.Fat > Model.Goals.Fat ? "over-goal" : "")"
-                 style="width:@fatPercent%;"></div>
+            <!-- Carbs -->
+            <div class="macro-item">
+                <div class="macro-row">
+                    <span class="macro-name">🍞 Carbs</span>
+                    <span class="macro-current-value">
+                        <span class="current">@Model.Current.Carbs g</span>
+                        <span class="total">/ @Model.Goals.Carbs g</span>
+                    </span>
+                </div>
+                <div class="progress-bg small">
+                    <div class="progress-fill carbs @(Model.Current.Carbs > Model.Goals.Carbs ? "over-goal" : "")"
+                         style="width:@carbsPercent%;"></div>
+                </div>
+            </div>
+
+            <!-- Fats -->
+            <div class="macro-item">
+                <div class="macro-row">
+                    <span class="macro-name">🥑 Fats</span>
+                    <span class="macro-current-value">
+                        <span class="current">@Model.Current.Fat g</span>
+                        <span class="total">/ @Model.Goals.Fat g</span>
+                    </span>
+                </div>
+                <div class="progress-bg small">
+                    <div class="progress-fill fats @(Model.Current.Fat > Model.Goals.Fat ? "over-goal" : "")"
+                         style="width:@fatPercent%;"></div>
+                </div>
+            </div>
         </div>
-        <span class="macro-value">@fatPercent%</span>
     </div>
-</div>
-</div>
 
     <!-- MEAL TABS -->
     <div class="meal-tabs fullwidth-section">
@@ -147,6 +146,16 @@
 </div>
 
 <script>
+    // Dynamisk dato
+    function updateDate() {
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById("currentDate").textContent =
+            now.toLocaleDateString("en-US", options);
+    }
+    updateDate();
+
+    // Meals & recipes script
     const mealTypes = { Breakfast: "breakfast", Lunch: "lunch", Dinner: "dinner", Snacks: "snack" };
     const recipesDataGlobal = {};
     const colors = { Breakfast:"#f97316", Lunch:"#3b82f6", Dinner:"#e08f07", Snacks:"#a855f7" };
@@ -158,21 +167,16 @@
     async function fetchRecipes(meal) {
         try {
             const type = mealTypes[meal];
-
             const res = await fetch(`/Recipes/Search`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ Type: type })
             });
-
             const data = await res.json();
-            console.log("Fetched data:", data);
-
             if (data.success && data.data && data.data.recipes) {
                 recipesDataGlobal[meal] = data.data.recipes;
                 return data.data.recipes;
             }
-
             return [];
         } catch (err) {
             console.error("Error fetching recipes:", err);
@@ -192,7 +196,6 @@
             tab.style.border = "2px solid #d1d5db";
             tab.querySelector("h3").style.color = "#111827";
         });
-
         const activeTab = document.querySelector(`.tab[data-meal="${currentMeal}"]`);
         if (activeTab) {
             const color = colors[currentMeal];
@@ -206,17 +209,13 @@
     function renderRecipes() {
         const container = document.getElementById("recipesContainer");
         if (!container) return;
-
         const recipes = recipesDataGlobal[currentMeal] || [];
-
         if (recipes.length === 0) {
             container.innerHTML = "<p>Loading recipes...</p>";
             return;
         }
-
         const start = currentPage * pageSize;
         const page = recipes.slice(start, start + pageSize);
-
         container.innerHTML = page.map(r => `
             <div class="recipe-card">
                 <img src="${r.image}" alt="${r.title}">
@@ -237,36 +236,29 @@
         currentMeal = meal;
         updateTitleAndColor();
         updateActiveTab();
-
-        if (!recipesDataGlobal[meal]) {
-            await fetchRecipes(meal);
-        }
-
+        if (!recipesDataGlobal[meal]) await fetchRecipes(meal);
         renderRecipes();
     }
 
-    // Tabs
     document.querySelectorAll(".tab").forEach(tab => {
         tab.addEventListener("click", async () => {
-            const meal = tab.dataset.meal;
             currentPage = 0;
-            await loadMeal(meal);
+            await loadMeal(tab.dataset.meal);
         });
     });
 
-    // Carousel arrows
     document.querySelector(".arrow.right").addEventListener("click", () => {
         const len = recipesDataGlobal[currentMeal]?.length || 0;
         currentPage = (currentPage + 1) % Math.ceil(len / pageSize);
         renderRecipes();
     });
+
     document.querySelector(".arrow.left").addEventListener("click", () => {
         const len = recipesDataGlobal[currentMeal]?.length || 0;
         currentPage = (currentPage - 1 + Math.ceil(len / pageSize)) % Math.ceil(len / pageSize);
         renderRecipes();
     });
 
-    // Auto-select based on time
     function setTabBasedOnTime() {
         const hour = new Date().getHours();
         if (hour >= 7 && hour < 10) currentMeal = "Breakfast";
@@ -275,7 +267,6 @@
         else currentMeal = "Snacks";
     }
 
-    // Init
     (async function init() {
         setTabBasedOnTime();
         updateTitleAndColor();
@@ -284,5 +275,3 @@
         renderRecipes();
     })();
 </script>
-
-
