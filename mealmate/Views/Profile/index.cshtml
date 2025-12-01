@@ -5,6 +5,66 @@
     Layout = "_Layout";
 }
 
+<style>
+    /* Custom Modal Styles */
+    .custom-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1050;
+        overflow: hidden;
+    }
+
+    .custom-modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+    }
+
+    .custom-modal-dialog {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1060;
+        width: 90%;
+        max-width: 500px;
+    }
+
+    .custom-modal-content {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }
+
+    .custom-modal .modal-header {
+        padding: 1.5rem;
+    }
+
+    .custom-modal .modal-body {
+        padding: 1.5rem;
+    }
+
+    .custom-modal .modal-footer {
+        padding: 1.5rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    /* Prevent body scroll when modal is open */
+    body.modal-open {
+        overflow: hidden;
+    }
+</style>
+
 <div class="dashboard-container">
 
     <!-- ===== Header Section ===== -->
@@ -108,12 +168,37 @@
                             <div class="form-floating">
                                 <select asp-for="NewItem.Unit" class="form-select">
                                     <option value="">Select unit</option>
-                                    <option value="milliliters">milliliters</option>
-                                    <option value="liters">liters</option>
-                                    <option value="grams">grams</option>
-                                    <option value="kilograms">kilograms</option>
-                                    <option value="pieces">pieces</option>
-                                    <option value="deciliters">deciliter</option>
+
+                                    <optgroup label="Volume (Liquids)">
+                                        <option value="milliliters">milliliters (ml)</option>
+                                        <option value="liters">liters (L)</option>
+                                        <option value="fluid ounces">fluid ounces (fl oz)</option>
+                                        <option value="cups">cups</option>
+                                        <option value="tablespoons">tablespoons (Tbsp)</option>
+                                        <option value="teaspoons">teaspoons (tsp)</option>
+                                    </optgroup>
+
+                                    <optgroup label="Weight (Solids)">
+                                        <option value="grams">grams (g)</option>
+                                        <option value="kilograms">kilograms (kg)</option>
+                                        <option value="ounces">ounces (oz)</option>
+                                        <option value="pounds">pounds (lb)</option>
+                                    </optgroup>
+
+                                    <optgroup label="Count">
+                                        <option value="pieces">pieces</option>
+                                        <option value="cloves">cloves</option>
+                                        <option value="whole">whole</option>
+                                        <option value="servings">servings</option>
+                                        <option value="cans">cans</option>
+                                        <option value="packages">packages</option>
+                                    </optgroup>
+
+                                    <optgroup label="Other">
+                                        <option value="pinch">pinch</option>
+                                        <option value="dash">dash</option>
+                                        <option value="bunch">bunch</option>
+                                    </optgroup>
                                 </select>
                                 <label asp-for="NewItem.Unit">Unit</label>
                                 <span asp-validation-for="NewItem.Unit" class="text-danger"></span>
@@ -244,12 +329,37 @@
                             <div class="form-floating">
                                 <select asp-for="NewItem.Unit" class="form-select">
                                     <option value="">Select unit</option>
-                                    <option value="milliliters">milliliters</option>
-                                    <option value="liters">liters</option>
-                                    <option value="grams">grams</option>
-                                    <option value="kilograms">kilograms</option>
-                                    <option value="pieces">pieces</option>
-                                    <option value="deciliters">deciliter</option>
+
+                                    <optgroup label="Volume (Liquids)">
+                                        <option value="milliliters">milliliters (ml)</option>
+                                        <option value="liters">liters (L)</option>
+                                        <option value="fluid ounces">fluid ounces (fl oz)</option>
+                                        <option value="cups">cups</option>
+                                        <option value="tablespoons">tablespoons (Tbsp)</option>
+                                        <option value="teaspoons">teaspoons (tsp)</option>
+                                    </optgroup>
+
+                                    <optgroup label="Weight (Solids)">
+                                        <option value="grams">grams (g)</option>
+                                        <option value="kilograms">kilograms (kg)</option>
+                                        <option value="ounces">ounces (oz)</option>
+                                        <option value="pounds">pounds (lb)</option>
+                                    </optgroup>
+
+                                    <optgroup label="Count">
+                                        <option value="pieces">pieces</option>
+                                        <option value="cloves">cloves</option>
+                                        <option value="whole">whole</option>
+                                        <option value="servings">servings</option>
+                                        <option value="cans">cans</option>
+                                        <option value="packages">packages</option>
+                                    </optgroup>
+
+                                    <optgroup label="Other">
+                                        <option value="pinch">pinch</option>
+                                        <option value="dash">dash</option>
+                                        <option value="bunch">bunch</option>
+                                    </optgroup>
                                 </select>
                                 <label asp-for="NewItem.Unit">Unit</label>
                                 <span asp-validation-for="NewItem.Unit" class="text-danger"></span>
@@ -320,9 +430,10 @@
         </section>
     </div>
     
-    <div class="modal fade show" id="deleteConfirmModal" tabindex="-1" aria-hidden="true" style="display:none; background-color: rgba(0,0,0,0.5);">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4">
+    <div id="deleteConfirmModal" class="custom-modal" style="display:none;">
+        <div class="custom-modal-backdrop" onclick="closeDeleteModal()"></div>
+        <div class="custom-modal-dialog">
+            <div class="custom-modal-content border-0 shadow-lg rounded-4">
                 <div class="modal-header border-bottom-0">
                     <h5 class="modal-title">Confirm Delete</h5>
                     <button type="button" class="btn-close" aria-label="Close" onclick="closeDeleteModal()"></button>
@@ -345,9 +456,9 @@
 
     @if (Model.ExistingItemId.HasValue)
     {
-        <div class="modal fade show" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true" style="display:block; background-color: rgba(0,0,0,0.5);">
+        <div class="modal fade show" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true" style="display:block;">
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-content border-0 shadow-lg rounded-4" style="z-index: 1060;">
                     <div class="modal-header border-bottom-0">
                         <h5 class="modal-title" id="confirmModalLabel">Item Already Exists</h5>
                         <button type="button" class="btn-close" aria-label="Close" onclick="closeModal()"></button>
@@ -470,27 +581,37 @@ if(activeTab === 'Pantry') {
     pantrySection.style.display = 'none';
 }
 
-// confirm delete
+// confirm delete - Custom modal implementation
 document.addEventListener("DOMContentLoaded", function() {
     let deleteItemId = 0;
 
     window.confirmDelete = function(itemId, itemName) {
         deleteItemId = itemId;
         document.getElementById("deleteItemName").textContent = itemName;
+        document.getElementById("deleteItemIdInput").value = itemId;
 
-        const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-        deleteModal.show();
+        // Show modal
+        const modal = document.getElementById('deleteConfirmModal');
+        modal.style.display = 'block';
+        document.body.classList.add('modal-open');
     }
 
-    const deleteBtn = document.getElementById("deleteConfirmBtn");
-    if (deleteBtn) {
-        deleteBtn.addEventListener("click", function () {
-            if (deleteItemId) {
-                const form = document.getElementById(`deleteForm-${deleteItemId}`);
-                if (form) form.submit();
+    window.closeDeleteModal = function() {
+        // Hide modal
+        const modal = document.getElementById('deleteConfirmModal');
+        modal.style.display = 'none';
+        document.body.classList.remove('modal-open');
+    }
+
+    // Handle ESC key to close modal
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            const modal = document.getElementById('deleteConfirmModal');
+            if (modal && modal.style.display === 'block') {
+                closeDeleteModal();
             }
-        });
-    }
+        }
+    });
 });
 
 

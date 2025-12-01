@@ -25,11 +25,14 @@ namespace mealmate.ViewModels
         public bool Vegan { get; set; }
         public bool GlutenFree { get; set; }
         public bool DairyFree { get; set; }
-        
+
         public double IngredientMatchPercentage { get; set; }
         public List<string> Ingredients { get; set; } = new List<string>();
-        
-        
+
+        // New properties for smart recommendations
+        public List<string> MissingIngredients { get; set; } = new List<string>();
+        public int MissingIngredientsCount { get; set; }
+        public string MealType { get; set; } = "";
     }
 
     public class RecipeFilterViewModel
@@ -43,15 +46,18 @@ namespace mealmate.ViewModels
         public List<string> DietaryRestrictions { get; set; } = new List<string>();
         public List<string> IncludeIngredients { get; set; } = new List<string>();
         public List<string> ExcludeIngredients { get; set; } = new List<string>();
-        public string MealType { get; set; }  
+        public string MealType { get; set; }
 
         public string SortBy { get; set; } = "popularity";
-        
+
         public string? Type { get; set; }
-        public List<string> IngredientsAvailable { get; set; } = new(); 
-        public List<string> Allergies { get; set; } = new(); 
+        public List<string> IngredientsAvailable { get; set; } = new();
+        public List<string> Allergies { get; set; } = new();
         public List<string> Preferences { get; set; } = new();
         public bool ApplyUserPreferences { get; set; } = false;
+
+        // New property for Spoonacular intolerances parameter (stricter than excludeIngredients)
+        public List<string> Intolerances { get; set; } = new List<string>();
     }
 
     public class RecipeDetailViewModel
@@ -88,5 +94,28 @@ namespace mealmate.ViewModels
     {
         public int Number { get; set; }
         public string Step { get; set; }
+    }
+
+    // Helper classes for quantity-based ingredient matching
+    public class RecipeIngredient
+    {
+        public string Name { get; set; } = "";
+        public double Quantity { get; set; }
+        public string Unit { get; set; } = "";
+    }
+
+    public class PantryIngredient
+    {
+        public string Name { get; set; } = "";
+        public double Quantity { get; set; }
+        public string Unit { get; set; } = "";
+    }
+
+    public class RecipeIngredientMatch
+    {
+        public string IngredientName { get; set; } = "";
+        public bool IsAvailable { get; set; }
+        public bool HasSufficientQuantity { get; set; }
+        public string Reason { get; set; } = "";
     }
 }

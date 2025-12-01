@@ -39,6 +39,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 builder.Services.AddScoped<IPantryService, PantryService>();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<ISpoonacularService, SpoonacularService>();
+builder.Services.AddScoped<IRecipeRecommendationService, RecipeRecommendationService>();
+builder.Services.AddScoped<IUnitConversionService, UnitConversionService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<IEmailSender, mealmate.Services.EmailSender>();
 
