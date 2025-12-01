@@ -10,12 +10,22 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         : base(options)
     {
     }
-    
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+        optionsBuilder.ConfigureWarnings(warnings =>
+            warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+    }
+
     public DbSet<mealmate.Models.PantryItem> PantryItems { get; set; }
     public DbSet<NutritionGoals> NutritionGoals { get; set; }
     public DbSet<DietaryPreferences> DietaryPreferences { get; set; }
     public DbSet<Allergy> Allergies { get; set; }
     public DbSet<DislikedIngredient> DislikedIngredients { get; set; }
+    public DbSet<SavedRecipe> SavedRecipes { get; set; }
+    public DbSet<Recipe> Recipes { get; set; }
+    public DbSet<Meal> Meals { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
