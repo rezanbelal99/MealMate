@@ -20,17 +20,20 @@ public class MyMealsController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IPantryService _pantryService;
     private readonly ISpoonacularService _spoonacularService;
+    private ILogger<MyMealsController> _logger;
 
     public MyMealsController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
         IPantryService pantryService,
-        ISpoonacularService spoonacularService)
+        ISpoonacularService spoonacularService,
+        ILogger<MyMealsController> logger)
     {
         _context = context;
         _userManager = userManager;
         _pantryService = pantryService;
         _spoonacularService = spoonacularService;
+        _logger = logger;
     }
 
     // GET: MyMeals
@@ -63,12 +66,7 @@ public class MyMealsController : Controller
                 Type = p.Type.ToString(),
                 Unit = p.Unit
             }).ToList();
-
-        // 🔹 Debug / logging pantry items
-        foreach (var item in stockItems)
-        {
-            Console.WriteLine($"Item: {item.Name}, Qty: {item.Quantity}, Unit: {item.Unit}, Type: {item.Type}");
-        }
+        
 
         // Allergy items
         var dietaryPrefs = await _context.DietaryPreferences
@@ -78,22 +76,11 @@ public class MyMealsController : Controller
         var allergyNames = dietaryPrefs?.Allergies
             .Select(a => a.Name)
             .ToList() ?? new List<string>();
-
-        // 🔹 Debug allergies
-        foreach (var allergy in allergyNames)
-        {
-            Console.WriteLine($"Allergy: {allergy}");
-        }
+        
 
         // SelectedPreferences
         var selectedPreferences = dietaryPrefs?.Preferences ?? new List<string>();
-
-        // 🔹 Debug preferences
-        foreach (var pref in selectedPreferences)
-        {
-            Console.WriteLine($"Preference: {pref}");
-        }
-
+        
         // Simulated current intake
         var currentCalories = 1420;
         var currentProtein = 85;
@@ -126,6 +113,153 @@ public class MyMealsController : Controller
 
         return View(viewModel);
     }
+
+    
+    [HttpPost("MyMeals/SmartRecipes")]
+    [AllowAnonymous]
+    public async Task<IActionResult> SmartRecipes([FromQuery] string mealType)
+    {
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Json(new { success = false, message = "User not logged in" });
+
+        var pantryItems = await _pantryService.GetItemsByUserAndTypeAsync(user.Id, PantryItemType.Pantry);
+        var fridgeItems = await _pantryService.GetItemsByUserAndTypeAsync(user.Id, PantryItemType.Fridge);
+        var stockItems = pantryItems.Concat(fridgeItems).Select(i => i.Name).ToList();
+
+        var dietaryPrefs = await _context.DietaryPreferences
+            .Include(d => d.Allergies)
+            .FirstOrDefaultAsync(d => d.ApplicationUserId == user.Id);
+
+        var allergies = dietaryPrefs?.Allergies.Select(a => a.Name).ToList() ?? new List<string>();
+        var preferences = dietaryPrefs?.Preferences ?? new List<string>();
+        
+        stockItems = stockItems.Select(i => i.ToLower()).ToList();
+        allergies = allergies.Select(a => a.ToLower()).ToList();
+        preferences = preferences.Select(p => p.ToLower()).ToList();
+        
+        // Opprett filter
+        var filters = new RecipeFilterViewModel
+        {
+            IncludeIngredients = new List<string>(), //stockItems,
+            ExcludeIngredients = allergies,
+            DietaryRestrictions = preferences,
+            MealType = mealType?.ToLower()
+            
+        };
+        Console.WriteLine("Calling Spoonacular with mealType: " + filters.MealType);
+        
+
+        // Kall SpoonacularService
+        var recipes = await _spoonacularService.SearchRecipesAsync(filters, 0, 25);
+        
+        var recipeIds = recipes.Recipes.Select(r => r.Id).ToList();
+        var fullRecipes = await _spoonacularService.GetRecipesInformationBulkAsync(recipeIds);
+
+        // Oppdater Ingredients i originallisten
+        foreach (var r in recipes.Recipes)
+        {
+            var fullRecipe = fullRecipes.FirstOrDefault(f => f.Id == r.Id);
+            if (fullRecipe != null && fullRecipe.ExtendedIngredients != null)
+            {
+                r.Ingredients =fullRecipe.ExtendedIngredients
+                    .Select(i => i.Name) // henter bare navnet som string
+                    .ToList();
+            }
+        }
+        
+        Console.WriteLine("Fetched " + recipes.Recipes.Count + " recipes from Spoonacular (SmartSearch)");
+        foreach (var r in recipes.Recipes)
+        {
+            Console.WriteLine($"Recipe: {r.Title}");
+            Console.WriteLine("Ingredients from Spoonacular: " + string.Join(", ", r.Ingredients));
+        }
+        
+        
+        foreach (var r in recipes.Recipes)
+        {
+            int matchCount = 0;
+            foreach (var ingredient in r.Ingredients)
+            {
+                // Gjør begge strenger lowercase og fjern ekstra mellomrom
+                bool matched = stockItems.Any(s => ingredient.Trim().ToLower().Contains(s.Trim().ToLower()));
+                if (matched) matchCount++;
+
+                Console.WriteLine($"Checking ingredient '{ingredient}' against stockItems: Matched={matched}");
+            }
+
+            r.IngredientMatchPercentage = r.Ingredients.Count > 0
+                ? (double)matchCount / r.Ingredients.Count * 100
+                : 0;
+
+            Console.WriteLine($"Recipe: {r.Title}, Match: {r.IngredientMatchPercentage}%");
+        }
+        
+        double minMatchPercent = 30; 
+        var filteredRecipes = recipes.Recipes
+            .Where(r => r.IngredientMatchPercentage >= minMatchPercent)
+            .OrderByDescending(r => r.IngredientMatchPercentage)
+            .ToList();
+        
+        if (!filteredRecipes.Any())
+        {
+            Console.WriteLine("No recipes found with at least " + minMatchPercent + "% match. Showing top recipes anyway.");
+            filteredRecipes = recipes.Recipes
+                .OrderByDescending(r => r.IngredientMatchPercentage)
+                .Take(10)
+                .ToList();
+        }
+        
+        return Ok(new { success = true, recipes = filteredRecipes });
+    }
+    
+    
+    [HttpGet("MyMeals/GetRecipeDetails")]
+    public async Task<IActionResult> GetRecipeDetails(int recipeId)
+    {
+        var fullRecipe = await _spoonacularService.GetRecipeDetailsAsync(recipeId);
+
+        if (fullRecipe == null)
+            return Json(new { success = false });
+        
+        var recipeVm = new RecipeDetailViewModel
+        {
+            Id = fullRecipe.Id,
+            Title = fullRecipe.Title,
+            Summary = fullRecipe.Summary,
+            Image = fullRecipe.Image,
+            ReadyInMinutes = fullRecipe.ReadyInMinutes,
+            Calories = fullRecipe.Calories,
+            Ingredients = fullRecipe.Ingredients?.Select(i => new IngredientViewModel
+            {
+                Name = i.Name,
+                Amount = i.Amount.ToString(),
+                Unit = i.Unit,
+                Image = i.Image
+            }).ToList() ?? new List<IngredientViewModel>(),
+            
+            
+        };
+
+        return Json(new { success = true, recipe = recipeVm });
+    }
+
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     // POST: MyMeals/Search
     [HttpPost]

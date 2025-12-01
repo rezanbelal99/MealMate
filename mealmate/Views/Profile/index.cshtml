@@ -320,24 +320,27 @@
         </section>
     </div>
     
-    
-    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade show" id="deleteConfirmModal" tabindex="-1" aria-hidden="true" style="display:none; background-color: rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg rounded-4">
                 <div class="modal-header border-bottom-0">
                     <h5 class="modal-title">Confirm Delete</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="closeDeleteModal()"></button>
                 </div>
                 <div class="modal-body">
                     <p>Are you sure you want to delete <strong id="deleteItemName"></strong>?</p>
                 </div>
                 <div class="modal-footer border-top-0">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger" id="deleteConfirmBtn">Yes, Delete</button>
+                    <form asp-action="Delete" method="post" class="d-inline">
+                        <input type="hidden" name="id" id="deleteItemIdInput" value="" />
+                        <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
+                    </form>
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
                 </div>
             </div>
         </div>
     </div>
+
 
 
     @if (Model.ExistingItemId.HasValue)
@@ -468,28 +471,32 @@ if(activeTab === 'Pantry') {
 }
 
 // confirm delete
-let deleteItemId = 0;
-function confirmDelete(itemId, itemName) {
-    deleteItemId = itemId;
-    document.getElementById("deleteItemName").textContent = itemName;
+document.addEventListener("DOMContentLoaded", function() {
+    let deleteItemId = 0;
 
-    const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-    deleteModal.show();
-}
+    window.confirmDelete = function(itemId, itemName) {
+        deleteItemId = itemId;
+        document.getElementById("deleteItemName").textContent = itemName;
 
-document.getElementById("deleteConfirmBtn").addEventListener("click", function () {
-    if (deleteItemId) {
-        const form = document.getElementById(`deleteForm-${deleteItemId}`);
-        form.submit();
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+        deleteModal.show();
+    }
+
+    const deleteBtn = document.getElementById("deleteConfirmBtn");
+    if (deleteBtn) {
+        deleteBtn.addEventListener("click", function () {
+            if (deleteItemId) {
+                const form = document.getElementById(`deleteForm-${deleteItemId}`);
+                if (form) form.submit();
+            }
+        });
     }
 });
 
 
+
+
 </script>
-
-
-    
-    
     
 }
 
