@@ -122,9 +122,9 @@
             <span class="meal-name">Dinner</span>
             <p>6:00 - 8:00 PM</p>
         </div>
-        <div class="tab" data-meal="Snacks">
+        <div class="tab" data-meal="Dessert">
             <h3>🍎</h3>
-            <span class="meal-name">Snacks</span>
+            <span class="meal-name">Dessert</span>
             <p>Anytime</p>
         </div>
     </div>
@@ -145,8 +145,26 @@
     </div>
 </div>
 
+
+
+<div id="recipeModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeRecipeModal()">&times;</span>
+        <h2 id="modalTitle"></h2>
+        <img id="modalImage" src="" alt="" style="max-width:100%;"/>
+        <p id="modalSummary"></p>
+        <ul id="modalIngredients"></ul>
+        <div class="modal-meta">
+            <span id="modalReadyTime"></span>
+            <span id="modalCalories"></span>
+        </div>
+        <button id="chooseRecipeBtn">Choose This Recipe</button>
+    </div>
+</div>
+
+
 <script>
-    // Dynamisk dato
+    
     function updateDate() {
         const now = new Date();
         const options = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -156,31 +174,36 @@
     updateDate();
 
     // Meals & recipes script
-    const mealTypes = { Breakfast: "breakfast", Lunch: "lunch", Dinner: "dinner", Snacks: "snack" };
+    const mealTypes = { Breakfast: "breakfast", Lunch: "main course", Dinner: "main course", Snacks: "dessert" };
     const recipesDataGlobal = {};
     const colors = { Breakfast:"#f97316", Lunch:"#3b82f6", Dinner:"#e08f07", Snacks:"#a855f7" };
     const tabBgColors = { Breakfast:"#fff7ed", Lunch:"#eff6ff", Dinner:"#fcf9d7", Snacks:"#faf5ff" };
-    let currentMeal = "Breakfast";
+    let currentMeal = "breakfast";
     let currentPage = 0;
     const pageSize = 3;
+    
 
-    async function fetchRecipes(meal) {
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", async () => {
+            currentMeal = tab.dataset.meal;
+            currentPage = 0; 
+            await loadSmartRecipes(currentMeal); 
+            updateTitleAndColor();
+            updateActiveTab();
+        });
+    });
+
+
+    async function loadSmartRecipes(mealType) {
         try {
-            const type = mealTypes[meal];
-            const res = await fetch(`/Recipes/Search`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ Type: type })
-            });
+            const res = await fetch(`/MyMeals/SmartRecipes?mealType=${mealType}`, { method: 'POST' });
             const data = await res.json();
-            if (data.success && data.data && data.data.recipes) {
-                recipesDataGlobal[meal] = data.data.recipes;
-                return data.data.recipes;
+            if (data.success) {
+                recipesDataGlobal[mealType] = data.recipes;
+                renderRecipes(mealType);
             }
-            return [];
         } catch (err) {
-            console.error("Error fetching recipes:", err);
-            return [];
+            console.error(err);
         }
     }
 
@@ -212,40 +235,94 @@
         const recipes = recipesDataGlobal[currentMeal] || [];
         if (recipes.length === 0) {
             container.innerHTML = "<p>Loading recipes...</p>";
+            console.warn(`No recipes found for meal: ${currentMeal}`);
+            return;
+        }
+        const filteredRecipes = recipes.filter(r => r.ingredientMatchPercentage > 0);
+
+        if (filteredRecipes.length === 0) {
+            container.innerHTML = "<p>No recipes match your ingredients at all.</p>";
+            console.warn(`Recipes exist but none match your ingredients for meal: ${currentMeal}`);
             return;
         }
         const start = currentPage * pageSize;
         const page = recipes.slice(start, start + pageSize);
         container.innerHTML = page.map(r => `
-            <div class="recipe-card">
-                <img src="${r.image}" alt="${r.title}">
-                <div class="recipe-info">
-                    <h3>${r.title}</h3>
-                    <p>${r.summary ? r.summary.substring(0, 100) + "..." : ""}</p>
-                    <div class="meta">
-                        <span>⏱ ${r.readyInMinutes} min</span>
-                        <span>🔥 ${r.calories} cal</span>
-                    </div>
-                    <button onclick="viewRecipe(${r.id})" class="view-btn">View Recipe</button>
+             <div class="recipe-card">
+            <img src="${r.image}" alt="${r.title}">
+            <div class="recipe-info">
+                <h3>${r.title}</h3>
+                <p>${r.summary ? r.summary.substring(0, 100) + "..." : ""}</p>
+                <div class="meta">
+                    <span>⏱ ${r.readyInMinutes} min</span>
+                    <span>🔥 ${r.calories} cal</span>
+                    <span>✅ ${r.ingredientMatchPercentage.toFixed(0)}% match</span>
                 </div>
+                <button class="view-btn" data-recipe-id="${r.id}">View Recipe</button>
             </div>
-        `).join("");
+        </div>
+    `).join("");
     }
 
-    async function loadMeal(meal) {
-        currentMeal = meal;
-        updateTitleAndColor();
-        updateActiveTab();
-        if (!recipesDataGlobal[meal]) await fetchRecipes(meal);
-        renderRecipes();
+   
+    async function viewRecipe(recipeId) {
+        console.log("Button clicked! RecipeId:", recipeId);
+        try {
+            const res = await fetch(`/MyMeals/GetRecipeDetails?recipeId=${recipeId}`);
+            const data = await res.json();
+
+            if (!data.success) {
+                alert("Failed to fetch recipe details.");
+                return;
+            }
+
+            showRecipeModal(data.recipe);
+        } catch (err) {
+            console.error(err);
+        }
     }
 
-    document.querySelectorAll(".tab").forEach(tab => {
-        tab.addEventListener("click", async () => {
-            currentPage = 0;
-            await loadMeal(tab.dataset.meal);
-        });
+    document.getElementById("recipesContainer").addEventListener("click", (e) => {
+        if (e.target.classList.contains("view-btn")) {
+            const recipeId = e.target.dataset.recipeId;
+            viewRecipe(recipeId);
+        }
     });
+
+    function showRecipeModal(recipe) {
+        document.body.style.overflow = 'hidden'
+        document.getElementById("modalTitle").textContent = recipe.title;
+        document.getElementById("modalSummary").textContent = recipe.summary;
+        document.getElementById("modalImage").src = recipe.image;
+
+        const ingList = document.getElementById("modalIngredients");
+        ingList.innerHTML = "";
+        recipe.ingredients.forEach(i => {
+            const li = document.createElement("li");
+            li.textContent = `${i.amount} ${i.unit} ${i.name}`;
+            ingList.appendChild(li);
+        });
+
+        document.getElementById("modalReadyTime").textContent = `⏱ ${recipe.readyInMinutes} min`;
+        document.getElementById("modalCalories").textContent = `🔥 ${recipe.calories} cal`;
+
+        document.getElementById("recipeModal").style.display = "block";
+
+        // Koble "Choose This Recipe"-knappen
+        document.getElementById("chooseRecipeBtn").onclick = () => chooseRecipe(recipe);
+    }
+
+    function closeRecipeModal() {
+        document.getElementById("recipeModal").style.display = "none";
+        document.body.style.overflow = 'auto';
+    }
+
+    function chooseRecipe(recipe) {
+        console.log("Recipe chosen:", recipe);
+        // TODO: Send til backend for å trekke ingredienser og oppdatere kcal
+        closeRecipeModal();
+    }
+
 
     document.querySelector(".arrow.right").addEventListener("click", () => {
         const len = recipesDataGlobal[currentMeal]?.length || 0;
@@ -261,17 +338,18 @@
 
     function setTabBasedOnTime() {
         const hour = new Date().getHours();
-        if (hour >= 7 && hour < 10) currentMeal = "Breakfast";
-        else if (hour >= 12 && hour < 14) currentMeal = "Lunch";
-        else if (hour >= 18 && hour < 20) currentMeal = "Dinner";
-        else currentMeal = "Snacks";
+        if (hour >= 7 && hour < 10) currentMeal = "breakfast";
+        else if (hour >= 12 && hour < 14) currentMeal = "main course";
+        else if (hour >= 18 && hour < 20) currentMeal = "main course";
+        else currentMeal = "dessert";
     }
 
     (async function init() {
         setTabBasedOnTime();
         updateTitleAndColor();
         updateActiveTab();
-        await fetchRecipes(currentMeal);
-        renderRecipes();
+        await loadSmartRecipes(currentMeal);
     })();
+    
+    window.viewRecipe = viewRecipe;
 </script>

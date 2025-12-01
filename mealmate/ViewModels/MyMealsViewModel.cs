@@ -11,6 +11,19 @@ public class MyMealsViewModel
     public Dictionary<string, List<RecipeViewModel>>? MealRecommendations { get; set; }
 }
 
+
+public class MymealsCardViewModel
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Image { get; set; } = "";
+    public int ReadyInMinutes { get; set; }
+    public int Servings { get; set; }
+    public int Calories { get; set; }
+    public List<string> Ingredients { get; set; } = new List<string>(); 
+    public double IngredientMatchPercentage { get; set; } 
+}
+
     public class GoalsViewModel
     {
         public int DailyCalories { get; set; }

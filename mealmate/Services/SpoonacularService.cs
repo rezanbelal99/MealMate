@@ -20,7 +20,7 @@ namespace mealmate.Services
 
         }
 
-        public async Task<RecipesViewModel> SearchRecipesAsync(RecipeFilterViewModel filters, int offset = 0, int number = 12)
+        public async Task<RecipesViewModel> SearchRecipesAsync(RecipeFilterViewModel filters, int offset = 0, int number = 3)
         {
             try
             {
@@ -38,9 +38,10 @@ namespace mealmate.Services
                     queryParams.Add($"query={Uri.EscapeDataString(filters.SearchQuery)}");
                 }
                 
-                if (!string.IsNullOrWhiteSpace(filters.Type))
+                if (!string.IsNullOrWhiteSpace(filters.MealType))
                 {
-                    queryParams.Add($"type={Uri.EscapeDataString(filters.Type)}");
+                    queryParams.Add($"type={Uri.EscapeDataString(filters.MealType)}");
+                    Console.WriteLine($"Calling Spoonacular with mealType: {filters.MealType}");
                 }
 
                 if (filters.MaxCalories.HasValue)
@@ -74,6 +75,7 @@ namespace mealmate.Services
                     queryParams.Add($"sort={filters.SortBy}");
 
                 var query = string.Join("&", queryParams);
+                Console.WriteLine($"Request URL: recipes/complexSearch?{query}");
                 var response = await _httpClient.GetAsync($"recipes/complexSearch?{query}");
 
                 if (!response.IsSuccessStatusCode)
@@ -86,9 +88,7 @@ namespace mealmate.Services
                 var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
                 var apiResponse = JsonSerializer.Deserialize<SpoonacularSearchResponse>(content, options);
-
-                if (apiResponse == null || apiResponse.Results == null)
-                    return new RecipesViewModel();
+                
 
                 var recipes = apiResponse.Results.Select(r => new RecipeCardViewModel
                 {
@@ -119,6 +119,7 @@ namespace mealmate.Services
                 _logger.LogError(ex, "Error searching recipes");
                 return new RecipesViewModel();
             }
+            
         }
 
         public async Task<RecipeDetailViewModel> GetRecipeDetailsAsync(int recipeId)
@@ -194,6 +195,39 @@ namespace mealmate.Services
                 return null;
             }
         }
+          
+        
+        
+        public async Task<List<SpoonacularRecipeDetail>> GetRecipesInformationBulkAsync(List<int> recipeIds)
+        {
+            if (recipeIds == null || !recipeIds.Any())
+                return new List<SpoonacularRecipeDetail>();
+
+            try
+            {
+                var idsParam = string.Join(",", recipeIds);
+                var query = $"apiKey={_apiKey}&ids={idsParam}";
+                var response = await _httpClient.GetAsync($"recipes/informationBulk?{query}");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogError($"Spoonacular bulk API error: {response.StatusCode}");
+                    return new List<SpoonacularRecipeDetail>();
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                var recipes = JsonSerializer.Deserialize<List<SpoonacularRecipeDetail>>(content, options);
+
+                return recipes ?? new List<SpoonacularRecipeDetail>();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching bulk recipe info");
+                return new List<SpoonacularRecipeDetail>();
+            }
+        }
+
 
         private int GetCaloriesFromNutrition(SpoonacularNutrition nutrition)
         {
@@ -260,6 +294,8 @@ namespace mealmate.Services
         public bool DairyFree { get; set; }
         public List<string> Diets { get; set; }
         public SpoonacularNutrition Nutrition { get; set; }
+        
+        
     }
 
     public class SpoonacularNutrition
@@ -291,6 +327,7 @@ namespace mealmate.Services
         public List<SpoonacularIngredient> ExtendedIngredients { get; set; }
         public List<SpoonacularInstructionSet> AnalyzedInstructions { get; set; }
         public SpoonacularNutritionDetail Nutrition { get; set; }
+        
     }
 
     public class SpoonacularIngredient

@@ -7,6 +7,7 @@ namespace mealmate.ViewModels
         public List<RecipeCardViewModel> Recipes { get; set; } = new List<RecipeCardViewModel>();
         public RecipeFilterViewModel Filters { get; set; } = new RecipeFilterViewModel();
         public int TotalResults { get; set; }
+        public int MatchPercent { get; set; } = 0; 
     }
 
     public class RecipeCardViewModel
@@ -24,6 +25,11 @@ namespace mealmate.ViewModels
         public bool Vegan { get; set; }
         public bool GlutenFree { get; set; }
         public bool DairyFree { get; set; }
+        
+        public double IngredientMatchPercentage { get; set; }
+        public List<string> Ingredients { get; set; } = new List<string>();
+        
+        
     }
 
     public class RecipeFilterViewModel
@@ -37,9 +43,15 @@ namespace mealmate.ViewModels
         public List<string> DietaryRestrictions { get; set; } = new List<string>();
         public List<string> IncludeIngredients { get; set; } = new List<string>();
         public List<string> ExcludeIngredients { get; set; } = new List<string>();
+        public string MealType { get; set; }  
+
         public string SortBy { get; set; } = "popularity";
         
         public string? Type { get; set; }
+        public List<string> IngredientsAvailable { get; set; } = new(); 
+        public List<string> Allergies { get; set; } = new(); 
+        public List<string> Preferences { get; set; } = new();
+        public bool ApplyUserPreferences { get; set; } = false;
     }
 
     public class RecipeDetailViewModel
