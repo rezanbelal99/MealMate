@@ -80,17 +80,6 @@
             </div>
         </div>
 
-        <div class="stat-card" onclick="location.href='@Url.Action("Index", "MyMeals")'" style="cursor: pointer;">
-            <div class="stat-content">
-                <div class="stat-label">Cooked This Week</div>
-                <div class="stat-value">@Model.CookedThisWeek</div>
-            </div>
-            <div class="stat-icon purple-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                </svg>
-            </div>
-        </div>
     </div>
 
     <!-- Main Content Grid -->
@@ -117,7 +106,7 @@
                 <div class="recipe-list">
                     @foreach (var recipe in Model.RecommendedRecipes)
                     {
-                        <div class="recipe-card">
+                        <div class="recipe-card" onclick="viewRecipeDetails(@recipe.Id)" style="cursor: pointer;">
                             <div class="recipe-image">
                                 <img src="@recipe.ImageUrl" alt="@recipe.Name">
                                 <span class="match-badge @(recipe.MatchPercentage == 100 ? "full-match" : "")">
@@ -188,44 +177,6 @@
             </div>
         </div>
 
-        <!-- Right Column: Low Stock Alert & Trending -->
-        <div class="right-column">
-            <!-- Low Stock Alert -->
-            <div class="section-card low-stock-section">
-                <div class="section-header">
-                    <div class="section-title-wrapper">
-                        <div class="section-icon orange-bg">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="12"/>
-                                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3>Low Stock Alert</h3>
-                            <p class="section-subtitle">Items running low</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="low-stock-list">
-                    @foreach (var item in Model.LowStockItems)
-                    {
-                        <div class="low-stock-item">
-                            <div class="item-info">
-                                <span class="item-icon">@item.Icon</span>
-                                <span class="item-name">@item.Name</span>
-                            </div>
-                            <span class="item-quantity">@item.Quantity</span>
-                            <div class="stock-bar">
-                                <div class="stock-progress" style="width: @item.StockPercentage%"></div>
-                            </div>
-                        </div>
-                    }
-                    <button class="restock-btn" onclick="location.href='@Url.Action("Index", "Profile")'">+ Restock Items</button>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 
