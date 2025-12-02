@@ -307,6 +307,47 @@ namespace mealmate.Data.Migrations
                     b.ToTable("DislikedIngredients");
                 });
 
+            modelBuilder.Entity("mealmate.Models.Meal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CookedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MealName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MealType")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Meals");
+                });
+
             modelBuilder.Entity("mealmate.Models.NutritionGoals", b =>
                 {
                     b.Property<int>("Id")
@@ -374,6 +415,99 @@ namespace mealmate.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("PantryItems");
+                });
+
+            modelBuilder.Entity("mealmate.Models.Recipe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CookTime")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Difficulty")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ingredients")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Instructions")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("SpoonacularId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Recipes");
+                });
+
+            modelBuilder.Entity("mealmate.Models.SavedRecipe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RecipeImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RecipeName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("SpoonacularRecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SavedRecipes");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -460,6 +594,23 @@ namespace mealmate.Data.Migrations
                     b.Navigation("DietaryPreferences");
                 });
 
+            modelBuilder.Entity("mealmate.Models.Meal", b =>
+                {
+                    b.HasOne("mealmate.Models.Recipe", "Recipe")
+                        .WithMany("Meals")
+                        .HasForeignKey("RecipeId");
+
+                    b.HasOne("mealmate.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("mealmate.Models.NutritionGoals", b =>
                 {
                     b.HasOne("mealmate.Data.ApplicationUser", "ApplicationUser")
@@ -482,6 +633,34 @@ namespace mealmate.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("mealmate.Models.Recipe", b =>
+                {
+                    b.HasOne("mealmate.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("mealmate.Models.SavedRecipe", b =>
+                {
+                    b.HasOne("mealmate.Models.Recipe", "Recipe")
+                        .WithMany("SavedRecipes")
+                        .HasForeignKey("RecipeId");
+
+                    b.HasOne("mealmate.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("mealmate.Data.ApplicationUser", b =>
                 {
                     b.Navigation("DietaryPreferences");
@@ -494,6 +673,13 @@ namespace mealmate.Data.Migrations
                     b.Navigation("Allergies");
 
                     b.Navigation("DislikedIngredients");
+                });
+
+            modelBuilder.Entity("mealmate.Models.Recipe", b =>
+                {
+                    b.Navigation("Meals");
+
+                    b.Navigation("SavedRecipes");
                 });
 #pragma warning restore 612, 618
         }

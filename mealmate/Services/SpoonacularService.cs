@@ -59,6 +59,13 @@ namespace mealmate.Services
                     queryParams.Add($"diet={Uri.EscapeDataString(diet)}");
                 }
 
+                // Add intolerances parameter for stricter allergy filtering
+                if (filters.Intolerances != null && filters.Intolerances.Any())
+                {
+                    var intolerances = string.Join(",", filters.Intolerances.Select(i => i.ToLower()));
+                    queryParams.Add($"intolerances={Uri.EscapeDataString(intolerances)}");
+                }
+
                 if (filters.IncludeIngredients != null && filters.IncludeIngredients.Any())
                 {
                     var ingredients = string.Join(",", filters.IncludeIngredients);

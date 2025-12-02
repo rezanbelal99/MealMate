@@ -141,7 +141,12 @@
                 <button class="arrow right">→</button>
             </div>
         </div>
-        <div class="recipes-container" id="recipesContainer"></div>
+        <div class="recipes-container" id="recipesContainer">
+            <div class="empty-state">
+                <i class="fas fa-utensils"></i>
+                <p>👈 Click a meal type above to load recipe recommendations</p>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -195,15 +200,43 @@
 
 
     async function loadSmartRecipes(mealType) {
+        const container = document.getElementById("recipesContainer");
+
+        // Check cache first to avoid duplicate API calls
+        if (recipeCache[mealType]) {
+            console.log(`Loading ${mealType} recipes from cache`);
+            recipesDataGlobal[mealType] = recipeCache[mealType];
+            renderRecipes(mealType);
+            return;
+        }
+
+        // Not in cache - show loading and fetch from API
+        container.innerHTML = '<div class="loading">Loading recipes...</div>';
+
         try {
             const res = await fetch(`/MyMeals/SmartRecipes?mealType=${mealType}`, { method: 'POST' });
             const data = await res.json();
             if (data.success) {
                 recipesDataGlobal[mealType] = data.recipes;
+                recipeCache[mealType] = data.recipes; // Store in cache
                 renderRecipes(mealType);
+            } else {
+                // Show error message from server
+                container.innerHTML = `
+                    <div class="empty-state error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>${data.message || 'No recipes found'}</p>
+                        <p class="error-hint">Try adding more ingredients to your pantry or adjusting your dietary preferences.</p>
+                    </div>`;
             }
         } catch (err) {
             console.error(err);
+            container.innerHTML = `
+                <div class="empty-state error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>An error occurred while loading recipes.</p>
+                    <p class="error-hint">Please try again later.</p>
+                </div>`;
         }
     }
 
@@ -234,34 +267,50 @@
         if (!container) return;
         const recipes = recipesDataGlobal[currentMeal] || [];
         if (recipes.length === 0) {
-            container.innerHTML = "<p>Loading recipes...</p>";
-            console.warn(`No recipes found for meal: ${currentMeal}`);
+            container.innerHTML = '<div class="empty-state"><p>Loading recipes...</p></div>';
             return;
         }
-        const filteredRecipes = recipes.filter(r => r.ingredientMatchPercentage > 0);
 
-        if (filteredRecipes.length === 0) {
-            container.innerHTML = "<p>No recipes match your ingredients at all.</p>";
-            console.warn(`Recipes exist but none match your ingredients for meal: ${currentMeal}`);
-            return;
-        }
         const start = currentPage * pageSize;
         const page = recipes.slice(start, start + pageSize);
-        container.innerHTML = page.map(r => `
-             <div class="recipe-card">
-            <img src="${r.image}" alt="${r.title}">
-            <div class="recipe-info">
-                <h3>${r.title}</h3>
-                <p>${r.summary ? r.summary.substring(0, 100) + "..." : ""}</p>
-                <div class="meta">
-                    <span>⏱ ${r.readyInMinutes} min</span>
-                    <span>🔥 ${r.calories} cal</span>
-                    <span>✅ ${r.ingredientMatchPercentage.toFixed(0)}% match</span>
+
+        container.innerHTML = page.map(r => {
+            // Build missing ingredients HTML
+            let missingIngredientsHtml = '';
+            if (r.missingIngredients && r.missingIngredients.length > 0) {
+                const ingredientsList = r.missingIngredients.slice(0, 3).join(', ');
+                const moreText = r.missingIngredients.length > 3
+                    ? ` +${r.missingIngredients.length - 3} more`
+                    : '';
+
+                missingIngredientsHtml = `
+                    <div class="missing-ingredients">
+                        <span class="missing-label">Missing:</span>
+                        <span class="missing-items">${ingredientsList}${moreText}</span>
+                    </div>`;
+            } else {
+                missingIngredientsHtml = `
+                    <div class="all-ingredients">
+                        <i class="fas fa-check-circle"></i> All ingredients available!
+                    </div>`;
+            }
+
+            return `
+                <div class="recipe-card">
+                    <img src="${r.image}" alt="${r.title}">
+                    <div class="recipe-info">
+                        <h3>${r.title}</h3>
+                        <p>${r.summary ? r.summary.substring(0, 100) + "..." : ""}</p>
+                        ${missingIngredientsHtml}
+                        <div class="meta">
+                            <span>⏱ ${r.readyInMinutes} min</span>
+                            <span>🔥 ${r.calories} cal</span>
+                        </div>
+                        <button class="view-btn" data-recipe-id="${r.id}">View Recipe</button>
+                    </div>
                 </div>
-                <button class="view-btn" data-recipe-id="${r.id}">View Recipe</button>
-            </div>
-        </div>
-    `).join("");
+            `;
+        }).join("");
     }
 
    
@@ -344,11 +393,20 @@
         else currentMeal = "dessert";
     }
 
+    // Cache for storing loaded recipes per meal type to avoid duplicate API calls
+    const recipeCache = {
+        Breakfast: null,
+        Lunch: null,
+        Dinner: null,
+        Dessert: null,
+        Snack: null
+    };
+
     (async function init() {
         setTabBasedOnTime();
         updateTitleAndColor();
         updateActiveTab();
-        await loadSmartRecipes(currentMeal);
+        // No API call here - wait for user to click a meal type tab
     })();
     
     window.viewRecipe = viewRecipe;

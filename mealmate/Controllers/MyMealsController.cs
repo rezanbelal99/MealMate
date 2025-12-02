@@ -20,6 +20,7 @@ public class MyMealsController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IPantryService _pantryService;
     private readonly ISpoonacularService _spoonacularService;
+    private readonly IRecipeRecommendationService _recommendationService;
     private ILogger<MyMealsController> _logger;
 
     public MyMealsController(
@@ -27,12 +28,14 @@ public class MyMealsController : Controller
         UserManager<ApplicationUser> userManager,
         IPantryService pantryService,
         ISpoonacularService spoonacularService,
+        IRecipeRecommendationService recommendationService,
         ILogger<MyMealsController> logger)
     {
         _context = context;
         _userManager = userManager;
         _pantryService = pantryService;
         _spoonacularService = spoonacularService;
+        _recommendationService = recommendationService;
         _logger = logger;
     }
 
@@ -114,103 +117,179 @@ public class MyMealsController : Controller
         return View(viewModel);
     }
 
-    
+
     [HttpPost("MyMeals/SmartRecipes")]
     [AllowAnonymous]
     public async Task<IActionResult> SmartRecipes([FromQuery] string mealType)
     {
-
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null) return Json(new { success = false, message = "User not logged in" });
-
-        var pantryItems = await _pantryService.GetItemsByUserAndTypeAsync(user.Id, PantryItemType.Pantry);
-        var fridgeItems = await _pantryService.GetItemsByUserAndTypeAsync(user.Id, PantryItemType.Fridge);
-        var stockItems = pantryItems.Concat(fridgeItems).Select(i => i.Name).ToList();
-
-        var dietaryPrefs = await _context.DietaryPreferences
-            .Include(d => d.Allergies)
-            .FirstOrDefaultAsync(d => d.ApplicationUserId == user.Id);
-
-        var allergies = dietaryPrefs?.Allergies.Select(a => a.Name).ToList() ?? new List<string>();
-        var preferences = dietaryPrefs?.Preferences ?? new List<string>();
-        
-        stockItems = stockItems.Select(i => i.ToLower()).ToList();
-        allergies = allergies.Select(a => a.ToLower()).ToList();
-        preferences = preferences.Select(p => p.ToLower()).ToList();
-        
-        // Opprett filter
-        var filters = new RecipeFilterViewModel
+        try
         {
-            IncludeIngredients = new List<string>(), //stockItems,
-            ExcludeIngredients = allergies,
-            DietaryRestrictions = preferences,
-            MealType = mealType?.ToLower()
-            
-        };
-        Console.WriteLine("Calling Spoonacular with mealType: " + filters.MealType);
-        
+            // 1. Load user
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return Json(new { success = false, message = "User not logged in" });
 
-        // Kall SpoonacularService
-        var recipes = await _spoonacularService.SearchRecipesAsync(filters, 0, 25);
-        
-        var recipeIds = recipes.Recipes.Select(r => r.Id).ToList();
-        var fullRecipes = await _spoonacularService.GetRecipesInformationBulkAsync(recipeIds);
+            // 2. Load pantry and fridge items with quantity/unit information
+            var pantryItems = await _pantryService.GetItemsByUserAndTypeAsync(user.Id, PantryItemType.Pantry);
+            var fridgeItems = await _pantryService.GetItemsByUserAndTypeAsync(user.Id, PantryItemType.Fridge);
 
-        // Oppdater Ingredients i originallisten
-        foreach (var r in recipes.Recipes)
-        {
-            var fullRecipe = fullRecipes.FirstOrDefault(f => f.Id == r.Id);
-            if (fullRecipe != null && fullRecipe.ExtendedIngredients != null)
-            {
-                r.Ingredients =fullRecipe.ExtendedIngredients
-                    .Select(i => i.Name) // henter bare navnet som string
-                    .ToList();
-            }
-        }
-        
-        Console.WriteLine("Fetched " + recipes.Recipes.Count + " recipes from Spoonacular (SmartSearch)");
-        foreach (var r in recipes.Recipes)
-        {
-            Console.WriteLine($"Recipe: {r.Title}");
-            Console.WriteLine("Ingredients from Spoonacular: " + string.Join(", ", r.Ingredients));
-        }
-        
-        
-        foreach (var r in recipes.Recipes)
-        {
-            int matchCount = 0;
-            foreach (var ingredient in r.Ingredients)
-            {
-                // Gjør begge strenger lowercase og fjern ekstra mellomrom
-                bool matched = stockItems.Any(s => ingredient.Trim().ToLower().Contains(s.Trim().ToLower()));
-                if (matched) matchCount++;
-
-                Console.WriteLine($"Checking ingredient '{ingredient}' against stockItems: Matched={matched}");
-            }
-
-            r.IngredientMatchPercentage = r.Ingredients.Count > 0
-                ? (double)matchCount / r.Ingredients.Count * 100
-                : 0;
-
-            Console.WriteLine($"Recipe: {r.Title}, Match: {r.IngredientMatchPercentage}%");
-        }
-        
-        double minMatchPercent = 30; 
-        var filteredRecipes = recipes.Recipes
-            .Where(r => r.IngredientMatchPercentage >= minMatchPercent)
-            .OrderByDescending(r => r.IngredientMatchPercentage)
-            .ToList();
-        
-        if (!filteredRecipes.Any())
-        {
-            Console.WriteLine("No recipes found with at least " + minMatchPercent + "% match. Showing top recipes anyway.");
-            filteredRecipes = recipes.Recipes
-                .OrderByDescending(r => r.IngredientMatchPercentage)
-                .Take(10)
+            // Create structured pantry data for quantity-aware matching
+            var pantryIngredients = pantryItems.Concat(fridgeItems)
+                .Select(i => new PantryIngredient
+                {
+                    Name = i.Name.ToLower(),
+                    Quantity = i.Quantity,
+                    Unit = i.Unit?.ToLower() ?? ""
+                })
                 .ToList();
+
+            // Keep legacy name-only list for backward compatibility
+            var stockItems = pantryIngredients.Select(i => i.Name).ToList();
+
+            // Check if pantry is empty
+            if (!stockItems.Any())
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Your pantry is empty! Add ingredients to My Kitchen to get personalized recommendations."
+                });
+            }
+
+            // 3. Load dietary preferences with allergies AND disliked ingredients
+            var dietaryPrefs = await _context.DietaryPreferences
+                .Include(d => d.Allergies)
+                .Include(d => d.DislikedIngredients)
+                .FirstOrDefaultAsync(d => d.ApplicationUserId == user.Id);
+
+            // 4. Load nutrition goals
+            var nutritionGoals = await _context.NutritionGoals
+                .FirstOrDefaultAsync(n => n.ApplicationUserId == user.Id);
+
+            // 5. Extract lists from user preferences
+            var allergies = dietaryPrefs?.Allergies
+                .Select(a => a.Name.ToLower())
+                .ToList() ?? new List<string>();
+
+            var dislikedIngredients = dietaryPrefs?.DislikedIngredients
+                .Select(d => d.Name.ToLower())
+                .ToList() ?? new List<string>();
+
+            var preferences = dietaryPrefs?.Preferences
+                .Select(p => p.ToLower())
+                .ToList() ?? new List<string>();
+
+            // 6. Calculate calorie range based on meal type
+            var mealCalorieRatios = new Dictionary<string, double>
+            {
+                { "breakfast", 0.25 },  // 25% of daily calories
+                { "lunch", 0.35 },      // 35% of daily calories
+                { "dinner", 0.35 },     // 35% of daily calories
+                { "dessert", 0.10 },    // 10% of daily calories
+                { "snack", 0.10 }       // 10% of daily calories
+            };
+
+            var dailyCalories = nutritionGoals?.DailyCalories ?? 2000;
+            var normalizedMealType = mealType?.ToLower() ?? "lunch";
+            var targetCalories = dailyCalories * mealCalorieRatios.GetValueOrDefault(normalizedMealType, 0.30);
+
+            var minCalories = (int)(targetCalories - 200);  // ±200 calorie flexibility
+            var maxCalories = (int)(targetCalories + 200);
+
+            // 7. Build Spoonacular filters
+            var filters = new RecipeFilterViewModel
+            {
+                MealType = normalizedMealType,
+                DietaryRestrictions = preferences,      // Maps to 'diet' param
+                Intolerances = allergies,               // Maps to 'intolerances' param (stricter, medical)
+                ExcludeIngredients = dislikedIngredients, // Maps to 'excludeIngredients' param (taste-based)
+                MinCalories = minCalories,
+                MaxCalories = maxCalories
+            };
+
+            _logger.LogInformation($"SmartRecipes: mealType={normalizedMealType}, calories={minCalories}-{maxCalories}, diet={string.Join(",", preferences)}, intolerances={string.Join(",", allergies)}");
+
+            // 8. Call Spoonacular API (request 20 recipes to conserve API points)
+            var recipes = await _spoonacularService.SearchRecipesAsync(filters, 0, 20);
+
+            if (!recipes.Recipes.Any())
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "No recipes found matching your dietary preferences and restrictions. Try adjusting your settings."
+                });
+            }
+
+            // 9. Get full ingredient lists for all recipes with quantity/unit data
+            var recipeIds = recipes.Recipes.Select(r => r.Id).ToList();
+            var fullRecipes = await _spoonacularService.GetRecipesInformationBulkAsync(recipeIds);
+
+            // Create structured recipe ingredient data for quantity-aware matching
+            var recipeIngredientsList = new List<List<RecipeIngredient>>();
+
+            // Populate Ingredients property on each RecipeCardViewModel
+            foreach (var recipe in recipes.Recipes)
+            {
+                var fullRecipe = fullRecipes.FirstOrDefault(f => f.Id == recipe.Id);
+                if (fullRecipe?.ExtendedIngredients != null)
+                {
+                    // Legacy name-only list for display
+                    recipe.Ingredients = fullRecipe.ExtendedIngredients
+                        .Select(i => i.Name)
+                        .ToList();
+
+                    // Structured data with quantities for matching
+                    var recipeIngredients = fullRecipe.ExtendedIngredients
+                        .Select(i => new RecipeIngredient
+                        {
+                            Name = i.Name?.ToLower() ?? "",
+                            Quantity = i.Amount,
+                            Unit = i.Unit?.ToLower() ?? ""
+                        })
+                        .ToList();
+                    recipeIngredientsList.Add(recipeIngredients);
+                }
+                else
+                {
+                    recipeIngredientsList.Add(new List<RecipeIngredient>());
+                }
+            }
+
+            _logger.LogInformation($"Fetched {recipes.Recipes.Count} recipes from Spoonacular");
+
+            // 10. Filter by missing ingredients with quantity checks (max 2 missing, 80% threshold)
+            var filteredRecipes = _recommendationService.FilterByMissingIngredientsWithQuantities(
+                recipes.Recipes,
+                pantryIngredients,
+                recipeIngredientsList,
+                maxMissingIngredients: 2,
+                threshold: 0.8
+            );
+
+            if (!filteredRecipes.Any())
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "No recipes found where you're missing 2 or fewer ingredients. Try adding more items to your pantry!"
+                });
+            }
+
+            _logger.LogInformation($"After filtering: {filteredRecipes.Count} recipes with ≤2 missing ingredients");
+
+            // 11. Return success response
+            return Ok(new { success = true, recipes = filteredRecipes });
         }
-        
-        return Ok(new { success = true, recipes = filteredRecipes });
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in SmartRecipes");
+            return Json(new
+            {
+                success = false,
+                message = "An error occurred while loading recommendations. Please try again."
+            });
+        }
     }
     
     
