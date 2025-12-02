@@ -781,6 +781,7 @@ html, body {
 
 .btn-register {
     background-color: #10b981;
+    justify-content: center;
     border: none;
     border-radius: 8px;
     color: white;
@@ -969,6 +970,7 @@ html, body {
 
 .btn-login {
     background-color: #10b981;
+    justify-content: center;
     border: none;
     border-radius: 8px;
     color: white;
