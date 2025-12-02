@@ -1148,7 +1148,7 @@ html, body {
 /* ==================== Dashboard Styles ==================== */
 
 .dashboard-container {
-    max-width: 1400px;
+    max-width: 100%;
     margin: 0 auto;
     padding: 2rem;
     background-color: #f8f9fa;
@@ -2995,4 +2995,44 @@ body {
     .recipe-stats {
         flex-wrap: wrap;
     }
+}
+/* ==================== Profile Page Enhancements ==================== */
+.user-avatar-large {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    flex-shrink: 0;
+}
+
+/* Tab styling for pantry (warm colors) */
+#pantryTab.active {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+    color: white !important;
+}
+
+#pantryTab:not(.active) {
+    background: transparent;
+    color: #666;
+}
+
+#pantryTab:not(.active):hover {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+#fridgeTab:not(.active) {
+    background: transparent;
+    color: #666;
+}
+
+#fridgeTab:not(.active):hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
 }

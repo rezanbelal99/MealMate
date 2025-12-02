@@ -3,11 +3,7 @@
         <!-- Brand Section -->
         <div class="footer-section brand-section">
             <div class="footer-brand">
-                <div class="footer-logo">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="white">
-                        <path d="M8.1 13.34l2.83-2.83L3.91 3.5c-1.56 1.56-1.56 4.09 0 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/>
-                    </svg>
-                </div>
+                <img src="~/logo.png" alt="MealMate Logo" style="height: 50px; width: auto; margin-bottom: 10px;" />
                 <h3>MealMate</h3>
             </div>
             <p class="footer-description">
@@ -49,18 +45,6 @@
             </ul>
         </div>
 
-        <!-- Resources -->
-        <div class="footer-section">
-            <h4>Resources</h4>
-            <ul class="footer-links">
-                <li><a href="#">About Us</a></li>
-                <li><a href="#">Blog</a></li>
-                <li><a href="#">Cooking Tips</a></li>
-                <li><a href="#">FAQs</a></li>
-                <li><a href="#">Contact Support</a></li>
-            </ul>
-        </div>
-
         <!-- Contact Us -->
         <div class="footer-section">
             <h4>Contact Us</h4>
@@ -78,13 +62,6 @@
                     </svg>
                     <a href="tel:+12345678900">+47 (000) 000-000</a>
                 </li>
-                <li>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                        <circle cx="12" cy="10" r="3"/>
-                    </svg>
-                    <span>123 Recipe Street<br>Food City, FC 12345</span>
-                </li>
             </ul>
         </div>
     </div>
@@ -93,9 +70,9 @@
     <div class="footer-bottom">
         <p>&copy; 2025 MealMate. All rights reserved.</p>
         <div class="footer-legal">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
-            <a href="#">Cookie Policy</a>
+            <a asp-controller="Home" asp-action="Privacy">Privacy Policy</a>
+            <a asp-controller="Home" asp-action="Terms">Terms of Service</a>
+            <a asp-controller="Home" asp-action="Cookies">Cookie Policy</a>
         </div>
     </div>
 </footer>

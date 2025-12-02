@@ -71,22 +71,22 @@
     <header class="dashboard-header">
         <div class="d-flex align-items-start gap-3">
             <!-- Avatar -->
-            <div class="user-avatar">
+            <div class="user-avatar-large">
                 @if (!string.IsNullOrEmpty(Model.ProfilePicture))
                 {
                     <img src="/lib/@(Model.ProfilePicture).png" alt="Profile Picture" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" />
                 }
                 else
                 {
-                    <span>@Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()</span>
+                    <span style="font-size: 3rem;">@Model.FirstName?.FirstOrDefault()@Model.LastName?.FirstOrDefault()</span>
                 }
             </div>
 
             <!-- User info + intro -->
             <div>
-                <h1 class="fw-bold mb-1"> @ViewData["Title"]</h1>
-                <p class="text-muted mb-2">@Model.FirstName @Model.LastName</p>
-                
+                <h1 class="fw-bold mb-1" style="font-size: 2.5rem;">@Model.FirstName @Model.LastName</h1>
+                <p class="text-muted mb-2" style="font-size: 1.1rem;">@ViewData["Title"]</p>
+
                 <!-- Intro message -->
                 <h6 class="fw-bold mb-1">Hello, Chef!</h6>
                 <p class="text-muted mb-0">
@@ -100,16 +100,17 @@
 
     <!-- ===== Tabs Section ===== -->
     <section class="section-card mt-4">
-        
-        <ul class="nav nav-pills bg-light rounded-pill p-1 d-inline-flex">
-            <li class="nav-item">
-                <a class="nav-link active" href="#fridgeSection" id="fridgeTab">Fridge</a>
+
+        <ul class="nav nav-pills bg-light rounded-pill p-2 d-inline-flex" style="width: auto;">
+            <li class="nav-item flex-fill">
+                <a class="nav-link active px-5 py-3" href="#fridgeSection" id="fridgeTab" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 1.1rem; border-radius: 50px;">
+                    <i class="bi bi-snow2" style="font-size: 1.3rem;"></i> Fridge
+                </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#pantrySection" id="pantryTab">Pantry</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">Recipes</a>
+            <li class="nav-item flex-fill ms-2">
+                <a class="nav-link px-5 py-3" href="#pantrySection" id="pantryTab" style="font-size: 1.1rem; border-radius: 50px;">
+                    <i class="bi bi-box-seam" style="font-size: 1.3rem;"></i> Pantry
+                </a>
             </li>
         </ul>
     </section>
@@ -542,12 +543,20 @@ const pantryTypeInput = document.getElementById("PantryTypeInput");
 function showTab(tab) {
     if(tab === 'Pantry') {
         pantryTab.classList.add('active');
+        pantryTab.style.background = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+        pantryTab.style.color = 'white';
         fridgeTab.classList.remove('active');
+        fridgeTab.style.background = 'transparent';
+        fridgeTab.style.color = '#666';
         pantrySection.style.display = 'block';
         fridgeSection.style.display = 'none';
     } else {
         fridgeTab.classList.add('active');
+        fridgeTab.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        fridgeTab.style.color = 'white';
         pantryTab.classList.remove('active');
+        pantryTab.style.background = 'transparent';
+        pantryTab.style.color = '#666';
         fridgeSection.style.display = 'block';
         pantrySection.style.display = 'none';
     }
