@@ -1,0 +1,98 @@
+@model mealmate.ViewModels.RecipeCardViewModel
+
+<div class="recipe-card" data-recipe-id="@Model.Id">
+    <div class="recipe-image-container">
+        <img src="@Model.Image" alt="@Model.Title" class="recipe-image" />
+
+        <!-- Save Button (Heart Icon) -->
+        <button class="btn-save-recipe @(Model.IsSaved ? "saved" : "")"
+                data-recipe-id="@Model.Id"
+                data-recipe-name="@Model.Title"
+                data-recipe-image="@Model.Image"
+                onclick="toggleSaveRecipe(this, event)"
+                title="@(Model.IsSaved ? "Remove from saved" : "Save recipe")">
+            <i class="@(Model.IsSaved ? "fas" : "far") fa-heart"></i>
+        </button>
+
+        <!-- Diet Badges -->
+        @if (Model.Vegetarian || Model.Vegan)
+        {
+            <span class="recipe-badge badge-diet">
+                @if (Model.Vegan)
+                {
+                    <text>Vegan</text>
+                }
+                else if (Model.Vegetarian)
+                {
+                    <text>Vegetarian</text>
+                }
+            </span>
+        }
+        @if (Model.GlutenFree)
+        {
+            <span class="recipe-badge badge-gluten">Gluten-Free</span>
+        }
+    </div>
+
+    <div class="recipe-content">
+        <h3 class="recipe-title">@Model.Title</h3>
+        <p class="recipe-description">
+            @{
+                var summaryText = Model.Summary ?? "";
+                // Strip HTML tags from summary
+                summaryText = System.Text.RegularExpressions.Regex.Replace(summaryText, "<.*?>", string.Empty);
+                // Truncate to 80 characters
+                summaryText = summaryText.Length > 80 ? summaryText.Substring(0, 80) + "..." : summaryText;
+            }
+            @summaryText
+        </p>
+
+        <!-- Missing Ingredients Section (for My Meals context) -->
+        @if (Model.MissingIngredients != null && Model.MissingIngredients.Any())
+        {
+            <div class="missing-ingredients">
+                <span class="missing-label">Missing:</span>
+                <span class="missing-items">
+                    @string.Join(", ", Model.MissingIngredients.Take(3))@(Model.MissingIngredients.Count > 3 ? $" +{Model.MissingIngredients.Count - 3} more" : "")
+                </span>
+            </div>
+        }
+        else if (Model.MissingIngredientsCount == 0 && ViewBag.ShowMissingInfo == true)
+        {
+            <div class="all-ingredients">
+                <i class="fas fa-check-circle"></i> All ingredients available!
+            </div>
+        }
+
+        <div class="recipe-stats">
+            <div class="stat">
+                <i class="fas fa-fire"></i>
+                <div class="stat-info">
+                    <strong>@Model.Calories</strong>
+                    <span>cal</span>
+                </div>
+            </div>
+            <div class="stat">
+                <i class="fas fa-clock"></i>
+                <div class="stat-info">
+                    <strong>@Model.ReadyInMinutes</strong>
+                    <span>min</span>
+                </div>
+            </div>
+            <div class="stat">
+                <i class="fas fa-utensils"></i>
+                <div class="stat-info">
+                    <strong>@Model.Servings</strong>
+                    <span>servings</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="recipe-footer">
+            <span class="difficulty-badge difficulty-@Model.Difficulty.ToLower()">@Model.Difficulty</span>
+            <button class="btn-view-recipe" onclick="viewRecipeDetails(@Model.Id)">
+                View Recipe
+            </button>
+        </div>
+    </div>
+</div>

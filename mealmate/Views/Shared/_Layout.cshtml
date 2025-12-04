@@ -65,6 +65,12 @@
                                 <i class="bi bi-search me-1"></i> Find Recipes
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SavedRecipes" ? "active" : "")"
+                               asp-controller="SavedRecipes" asp-action="Index">
+                                <i class="bi bi-heart me-1"></i> Saved Recipes
+                            </a>
+                        </li>
 
                         <!-- User Dropdown -->
                         <li class="nav-item dropdown">

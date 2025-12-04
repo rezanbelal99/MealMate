@@ -29,6 +29,13 @@ namespace mealmate.Models
         [Range(1, 5)]
         public int? Rating { get; set; }
 
+        // Nutrition information (snapshot at time of logging)
+        public int? Calories { get; set; }
+        public int? Protein { get; set; }  // grams
+        public int? Carbs { get; set; }    // grams
+        public int? Fat { get; set; }      // grams
+        public int Servings { get; set; } = 1;
+
         // Navigation properties
         [ForeignKey("UserId")]
         public ApplicationUser User { get; set; }

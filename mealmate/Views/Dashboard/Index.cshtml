@@ -67,7 +67,7 @@
             </div>
         </div>
 
-        <div class="stat-card" onclick="location.href='@Url.Action("Index", "MyMeals")'" style="cursor: pointer;">
+        <div class="stat-card" onclick="location.href='@Url.Action("Index", "SavedRecipes")'" style="cursor: pointer;">
             <div class="stat-content">
                 <div class="stat-label">Saved Recipes</div>
                 <div class="stat-value">@Model.SavedRecipesCount</div>
@@ -134,6 +134,49 @@
                     }
                 </div>
             </div>
+
+            <!-- Recently Saved Recipes -->
+            @if (Model.LatestSavedRecipes != null && Model.LatestSavedRecipes.Any())
+            {
+                <div class="section-card saved-recipes-section">
+                    <div class="section-header">
+                        <div class="section-title-wrapper">
+                            <div class="section-icon red-bg">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="white">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3>Recently Saved</h3>
+                                <p class="section-subtitle">Your latest saved recipes</p>
+                            </div>
+                        </div>
+                        <a href="@Url.Action("Index", "SavedRecipes")" class="view-all-link">View All →</a>
+                    </div>
+
+                    <!-- Saved Recipe Mini Cards Grid -->
+                    <div class="saved-recipes-grid">
+                        @foreach (var recipe in Model.LatestSavedRecipes.Take(6))
+                        {
+                            <div class="saved-recipe-mini-card" onclick="viewRecipeDetails(@recipe.Id)" style="cursor: pointer;">
+                                <div class="mini-card-image">
+                                    <img src="@recipe.Image" alt="@recipe.Title">
+                                    <div class="mini-card-overlay">
+                                        <i class="fas fa-heart" style="color: #e74c3c;"></i>
+                                    </div>
+                                </div>
+                                <div class="mini-card-info">
+                                    <h5 class="mini-card-title">@recipe.Title</h5>
+                                    @if (recipe.ReadyInMinutes > 0)
+                                    {
+                                        <span class="mini-card-time">⏱ @recipe.ReadyInMinutes min</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
 
             <!-- Quick Actions -->
             <div class="section-card quick-actions-section">

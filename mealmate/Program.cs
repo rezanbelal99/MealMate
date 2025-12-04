@@ -41,6 +41,8 @@ builder.Services.AddHttpClient();
 builder.Services.AddScoped<ISpoonacularService, SpoonacularService>();
 builder.Services.AddScoped<IRecipeRecommendationService, RecipeRecommendationService>();
 builder.Services.AddScoped<IUnitConversionService, UnitConversionService>();
+builder.Services.AddScoped<IRecipeSaveService, RecipeSaveService>();
+builder.Services.AddScoped<IMealService, MealService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<IEmailSender, mealmate.Services.EmailSender>();
 

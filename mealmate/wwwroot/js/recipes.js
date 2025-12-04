@@ -365,73 +365,11 @@ function displayRecipes(data) {
     });
 }
 
-// Create recipe card
+// Create recipe card using shared function
 function createRecipeCard(recipe) {
     const card = document.createElement('div');
-    card.className = 'recipe-card';
-    card.setAttribute('data-recipe-id', recipe.id);
-
-    let dietBadge = '';
-    if (recipe.vegan) {
-        dietBadge = '<span class="recipe-badge badge-diet">Vegan</span>';
-    } else if (recipe.vegetarian) {
-        dietBadge = '<span class="recipe-badge badge-diet">Vegetarian</span>';
-    }
-
-    let glutenBadge = '';
-    if (recipe.glutenFree) {
-        glutenBadge = '<span class="recipe-badge badge-gluten">Gluten-Free</span>';
-    }
-
-    const summary = recipe.summary.length > 80 ? recipe.summary.substring(0, 80) + '...' : recipe.summary;
-
-    card.innerHTML = `
-        <div class="recipe-image-container">
-            <img src="${recipe.image}" alt="${recipe.title}" class="recipe-image" />
-            <button class="btn-favorite" onclick="toggleFavorite(this)">
-                <i class="far fa-heart"></i>
-            </button>
-            ${dietBadge}
-            ${glutenBadge}
-        </div>
-        <div class="recipe-content">
-            <h3 class="recipe-title">${recipe.title}</h3>
-            <p class="recipe-description">${summary}</p>
-
-            <div class="recipe-stats">
-                <div class="stat">
-                    <i class="fas fa-fire"></i>
-                    <div class="stat-info">
-                        <strong>${recipe.calories}</strong>
-                        <span>cal</span>
-                    </div>
-                </div>
-                <div class="stat">
-                    <i class="fas fa-clock"></i>
-                    <div class="stat-info">
-                        <strong>${recipe.readyInMinutes}</strong>
-                        <span>min</span>
-                    </div>
-                </div>
-                <div class="stat">
-                    <i class="fas fa-utensils"></i>
-                    <div class="stat-info">
-                        <strong>${recipe.servings}</strong>
-                        <span>servings</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="recipe-footer">
-                <span class="difficulty-badge difficulty-${recipe.difficulty.toLowerCase()}">${recipe.difficulty}</span>
-                <button class="btn-view-recipe" onclick="viewRecipeDetails(${recipe.id})">
-                    View Recipe
-                </button>
-            </div>
-        </div>
-    `;
-
-    return card;
+    card.innerHTML = createRecipeCardHtml(recipe);
+    return card.firstElementChild;
 }
 
 // Show no results
@@ -445,20 +383,7 @@ function showNoResults() {
     resultsCount.textContent = '0';
 }
 
-// Toggle favorite
-function toggleFavorite(button) {
-    const icon = button.querySelector('i');
-
-    if (icon.classList.contains('far')) {
-        icon.classList.remove('far');
-        icon.classList.add('fas');
-        button.classList.add('active');
-    } else {
-        icon.classList.remove('fas');
-        icon.classList.add('far');
-        button.classList.remove('active');
-    }
-}
+// Note: toggleFavorite removed - now using toggleSaveRecipe from shared-recipe-card.js
 
 // View recipe details
 async function viewRecipeDetails(recipeId) {
