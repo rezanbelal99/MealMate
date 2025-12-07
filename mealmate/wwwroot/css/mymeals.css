@@ -11,7 +11,7 @@ body {
 }
 
 .meals-container {
-    max-width: 1200px;
+    max-width: 100%;
     margin: 60px auto;
     padding: 0 20px;
 }
@@ -128,10 +128,10 @@ body {
     height: 8px;
     border-radius: 999px;
 }
-.progress-fill.calories { background: #fb923c; width: 71%; }
-.progress-fill.protein { background: #3b82f6; width: 57%; }
-.progress-fill.carbs   { background: #f59e0b; width: 70%; }
-.progress-fill.fats    { background: #a855f7; width: 69%; }
+.progress-fill.calories { background: #fb923c; }
+.progress-fill.protein { background: #3b82f6; }
+.progress-fill.carbs   { background: #f59e0b; }
+.progress-fill.fats    { background: #a855f7; }
 
 .nutrition-row.small {
     font-size: 0.8rem;
@@ -309,19 +309,19 @@ body {
     gap: 32px ;
 }
 
-.recipe-card {
+.meals-container .recipe-card {
     background: white;
     border-radius: 18px ;
     overflow: hidden;
-    transform: scale(1.05);
+    transform: scale(1);
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     transition: 0.2s;
 }
-.recipe-card:hover {
+.meals-container .recipe-card:hover {
     transform: translateY(-3px) scale(1.05);
 }
 
-.recipe-card img {
+.meals-container .recipe-card img {
     width: 100%;
     height: 240px ;
     object-fit: cover;
@@ -356,7 +356,7 @@ body {
     color: #6b7280;
 }
 
-.recipe-info button {
+.recipe-info button:not(.btn-view-recipe) {
     width: 100%;
     background: transparent;
     color: #f97316;
@@ -366,7 +366,7 @@ body {
     cursor: pointer;
     font-weight: 500;
 }
-.recipe-info button:hover {
+.recipe-info button:not(.btn-view-recipe):hover {
     background: #f97316;
     color: white;
 }
@@ -409,6 +409,48 @@ body {
     right: 15px;
     font-size: 1.5rem;
     cursor: pointer;
+}
+
+/* =============== MODAL FIX - Click-through and Z-Index =============== */
+
+/* Ensure modal content captures clicks */
+.modal-content {
+    z-index: 1001; /* Above modal overlay */
+    position: relative; /* Create stacking context */
+}
+
+/* Style and ensure button is clickable */
+#chooseRecipeBtn {
+    width: 100%;
+    padding: 12px 20px;
+    margin-top: 20px;
+    background: #f97316;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    z-index: 1002; /* Above modal content */
+    pointer-events: auto; /* Explicitly allow clicks */
+}
+
+#chooseRecipeBtn:hover {
+    background: #ea580c;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(249, 115, 22, 0.3);
+}
+
+#chooseRecipeBtn:active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+#chooseRecipeBtn:focus {
+    outline: 2px solid #fb923c;
+    outline-offset: 2px;
 }
 
 /* =============== MISSING INGREDIENTS DISPLAY =============== */
@@ -474,4 +516,49 @@ body {
     font-size: 14px;
     color: #6b7280;
     margin-top: 8px;
+}
+
+/* =============== LOADING INDICATORS =============== */
+.loading-spinner {
+    border: 3px solid #f3f4f6;
+    border-top: 3px solid #f97316;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    margin: 0 8px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* =============== TOAST NOTIFICATIONS =============== */
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
+
+.toast {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
 }

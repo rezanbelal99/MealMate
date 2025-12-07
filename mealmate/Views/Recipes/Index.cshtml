@@ -164,66 +164,7 @@
             <div class="recipes-grid" id="recipesGrid">
                 @foreach (var recipe in Model.Recipes)
                 {
-                    <div class="recipe-card" data-recipe-id="@recipe.Id">
-                        <div class="recipe-image-container">
-                            <img src="@recipe.Image" alt="@recipe.Title" class="recipe-image" />
-                            <button class="btn-favorite" onclick="toggleFavorite(this)">
-                                <i class="far fa-heart"></i>
-                            </button>
-                            @if (recipe.Vegetarian || recipe.Vegan)
-                            {
-                                <span class="recipe-badge badge-diet">
-                                    @if (recipe.Vegan)
-                                    {
-                                        <text>Vegan</text>
-                                    }
-                                    else if (recipe.Vegetarian)
-                                    {
-                                        <text>Vegetarian</text>
-                                    }
-                                </span>
-                            }
-                            @if (recipe.GlutenFree)
-                            {
-                                <span class="recipe-badge badge-gluten">Gluten-Free</span>
-                            }
-                        </div>
-                        <div class="recipe-content">
-                            <h3 class="recipe-title">@recipe.Title</h3>
-                            <p class="recipe-description">@(recipe.Summary.Length > 80 ? recipe.Summary.Substring(0, 80) + "..." : recipe.Summary)</p>
-
-                            <div class="recipe-stats">
-                                <div class="stat">
-                                    <i class="fas fa-fire"></i>
-                                    <div class="stat-info">
-                                        <strong>@recipe.Calories</strong>
-                                        <span>cal</span>
-                                    </div>
-                                </div>
-                                <div class="stat">
-                                    <i class="fas fa-clock"></i>
-                                    <div class="stat-info">
-                                        <strong>@recipe.ReadyInMinutes</strong>
-                                        <span>min</span>
-                                    </div>
-                                </div>
-                                <div class="stat">
-                                    <i class="fas fa-utensils"></i>
-                                    <div class="stat-info">
-                                        <strong>@recipe.Servings</strong>
-                                        <span>servings</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="recipe-footer">
-                                <span class="difficulty-badge difficulty-@recipe.Difficulty.ToLower()">@recipe.Difficulty</span>
-                                <button class="btn-view-recipe" onclick="viewRecipeDetails(@recipe.Id)">
-                                    View Recipe
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    @await Html.PartialAsync("_RecipeCard", recipe)
                 }
             </div>
 
@@ -289,6 +230,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/shared-recipe-card.js"></script>
     <script src="~/js/recipes.js"></script>
     <script>
         // Initialize with user preferences

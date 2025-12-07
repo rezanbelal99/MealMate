@@ -16,6 +16,7 @@ namespace mealmate.Models.ViewModels
         // Collections
         public List<RecipeCardViewModel> RecommendedRecipes { get; set; } = new();
         public List<LowStockItemViewModel> LowStockItems { get; set; } = new();
+        public List<mealmate.ViewModels.RecipeCardViewModel> LatestSavedRecipes { get; set; } = new();
     }
 
     public class RecipeCardViewModel

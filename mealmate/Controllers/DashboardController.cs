@@ -16,17 +16,20 @@ namespace mealmate.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ApplicationDbContext _context;
         private readonly ISpoonacularService _spoonacularService;
+        private readonly IRecipeSaveService _recipeSaveService;
         private readonly ILogger<DashboardController> _logger;
 
         public DashboardController(
             UserManager<ApplicationUser> userManager,
             ApplicationDbContext context,
             ISpoonacularService spoonacularService,
+            IRecipeSaveService recipeSaveService,
             ILogger<DashboardController> logger)
         {
             _userManager = userManager;
             _context = context;
             _spoonacularService = spoonacularService;
+            _recipeSaveService = recipeSaveService;
             _logger = logger;
         }
 
@@ -107,6 +110,29 @@ namespace mealmate.Controllers
                 _logger.LogError(ex, "Error fetching recommended recipes");
             }
 
+            // Get latest saved recipes
+            var latestSavedRecipes = new List<mealmate.ViewModels.RecipeCardViewModel>();
+            try
+            {
+                var savedRecipes = await _recipeSaveService.GetLatestSavedRecipesAsync(userId, 6);
+                latestSavedRecipes = savedRecipes.Select(sr => new mealmate.ViewModels.RecipeCardViewModel
+                {
+                    Id = sr.SpoonacularRecipeId ?? 0,
+                    Title = sr.RecipeName,
+                    Image = sr.RecipeImageUrl ?? "",
+                    IsSaved = true,
+                    ReadyInMinutes = 0, // Basic info from saved data
+                    Servings = 0,
+                    Calories = 0,
+                    Difficulty = "Medium",
+                    Summary = ""
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching latest saved recipes");
+            }
+
             var viewModel = new DashboardViewModel
             {
                 UserFirstName = user.FirstName ?? "User",
@@ -117,7 +143,8 @@ namespace mealmate.Controllers
                 SavedRecipesCount = savedRecipesCount,
                 CookedThisWeek = cookedThisWeek,
                 RecommendedRecipes = recommendedRecipes,
-                LowStockItems = lowStockItems
+                LowStockItems = lowStockItems,
+                LatestSavedRecipes = latestSavedRecipes
             };
 
             return View(viewModel);

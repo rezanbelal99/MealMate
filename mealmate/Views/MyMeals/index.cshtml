@@ -11,8 +11,11 @@
 }
 
 <link rel="stylesheet" href="~/css/mymeals.css" />
+<link rel="stylesheet" href="~/css/recipes.css" />
 
 <div class="meals-container">
+    @Html.AntiForgeryToken()
+
     <!-- HEADER -->
     <div class="meals-header">
         <div class="header-left">
@@ -158,25 +161,83 @@
         <h2 id="modalTitle"></h2>
         <img id="modalImage" src="" alt="" style="max-width:100%;"/>
         <p id="modalSummary"></p>
-        <ul id="modalIngredients"></ul>
+
         <div class="modal-meta">
             <span id="modalReadyTime"></span>
+            <span id="modalServings"></span>
             <span id="modalCalories"></span>
         </div>
+
+        <h3 style="margin-top: 20px;">Ingredients</h3>
+        <ul id="modalIngredients"></ul>
+
+        <div id="instructionsSection" style="margin-top: 20px;">
+            <h3>Instructions</h3>
+            <ol id="modalInstructions"></ol>
+        </div>
+
+        <div id="sourceSection" style="margin-top: 15px; margin-bottom: 15px;">
+            <a id="modalSourceUrl" href="#" target="_blank" rel="noopener" style="color: #f97316; text-decoration: underline;">View Original Recipe →</a>
+        </div>
+
         <button id="chooseRecipeBtn">Choose This Recipe</button>
     </div>
 </div>
 
 
+<script src="~/js/shared-recipe-card.js"></script>
 <script>
-    
+
+    // Date navigation state
+    let currentViewDate = new Date('@Model.CurrentDate.ToString("yyyy-MM-dd")');
+
     function updateDate() {
-        const now = new Date();
         const options = { year: 'numeric', month: 'long', day: 'numeric' };
         document.getElementById("currentDate").textContent =
-            now.toLocaleDateString("en-US", options);
+            currentViewDate.toLocaleDateString("en-US", options);
+
+        // Update title to show "Today" or "Selected Date"
+        const today = new Date();
+        const isToday = currentViewDate.toDateString() === today.toDateString();
+        document.querySelector('.date-title').textContent = isToday ? 'Today' : 'Selected Date';
     }
     updateDate();
+
+    // Date navigation functions
+    async function navigateToPreviousDay() {
+        currentViewDate.setDate(currentViewDate.getDate() - 1);
+        updateDate();
+        await loadNutritionForDate(currentViewDate);
+    }
+
+    async function navigateToNextDay() {
+        currentViewDate.setDate(currentViewDate.getDate() + 1);
+        updateDate();
+        await loadNutritionForDate(currentViewDate);
+    }
+
+    async function loadNutritionForDate(date) {
+        try {
+            const dateString = date.toISOString().split('T')[0];
+            const response = await fetch(`/MyMeals/GetDailyNutrition?date=${dateString}`);
+            const result = await response.json();
+
+            if (result.success) {
+                updateNutritionDisplay({
+                    calories: result.calories,
+                    protein: result.protein,
+                    carbs: result.carbs,
+                    fat: result.fat
+                });
+            }
+        } catch (error) {
+            console.error('Error loading nutrition for date:', error);
+        }
+    }
+
+    // Wire up arrow buttons for date navigation
+    document.querySelectorAll('.arrow-btn')[0].addEventListener('click', navigateToPreviousDay);
+    document.querySelectorAll('.arrow-btn')[1].addEventListener('click', navigateToNextDay);
 
     // Meals & recipes script
     const mealTypes = { Breakfast: "breakfast", Lunch: "main course", Dinner: "main course", Snacks: "dessert" };
@@ -274,43 +335,8 @@
         const start = currentPage * pageSize;
         const page = recipes.slice(start, start + pageSize);
 
-        container.innerHTML = page.map(r => {
-            // Build missing ingredients HTML
-            let missingIngredientsHtml = '';
-            if (r.missingIngredients && r.missingIngredients.length > 0) {
-                const ingredientsList = r.missingIngredients.slice(0, 3).join(', ');
-                const moreText = r.missingIngredients.length > 3
-                    ? ` +${r.missingIngredients.length - 3} more`
-                    : '';
-
-                missingIngredientsHtml = `
-                    <div class="missing-ingredients">
-                        <span class="missing-label">Missing:</span>
-                        <span class="missing-items">${ingredientsList}${moreText}</span>
-                    </div>`;
-            } else {
-                missingIngredientsHtml = `
-                    <div class="all-ingredients">
-                        <i class="fas fa-check-circle"></i> All ingredients available!
-                    </div>`;
-            }
-
-            return `
-                <div class="recipe-card">
-                    <img src="${r.image}" alt="${r.title}">
-                    <div class="recipe-info">
-                        <h3>${r.title}</h3>
-                        <p>${r.summary ? r.summary.substring(0, 100) + "..." : ""}</p>
-                        ${missingIngredientsHtml}
-                        <div class="meta">
-                            <span>⏱ ${r.readyInMinutes} min</span>
-                            <span>🔥 ${r.calories} cal</span>
-                        </div>
-                        <button class="view-btn" data-recipe-id="${r.id}">View Recipe</button>
-                    </div>
-                </div>
-            `;
-        }).join("");
+        // Use shared recipe card function
+        container.innerHTML = page.map(r => createRecipeCardHtml(r, { showMissingInfo: true })).join("");
     }
 
    
@@ -332,7 +358,7 @@
     }
 
     document.getElementById("recipesContainer").addEventListener("click", (e) => {
-        if (e.target.classList.contains("view-btn")) {
+        if (e.target.classList.contains("btn-view-recipe")) {
             const recipeId = e.target.dataset.recipeId;
             viewRecipe(recipeId);
         }
@@ -344,18 +370,59 @@
         document.getElementById("modalSummary").textContent = recipe.summary;
         document.getElementById("modalImage").src = recipe.image;
 
-        const ingList = document.getElementById("modalIngredients");
-        ingList.innerHTML = "";
-        recipe.ingredients.forEach(i => {
-            const li = document.createElement("li");
-            li.textContent = `${i.amount} ${i.unit} ${i.name}`;
-            ingList.appendChild(li);
-        });
-
+        // Display metadata
         document.getElementById("modalReadyTime").textContent = `⏱ ${recipe.readyInMinutes} min`;
+        document.getElementById("modalServings").textContent = `🍽 ${recipe.servings || 1} servings`;
         document.getElementById("modalCalories").textContent = `🔥 ${recipe.calories} cal`;
 
-        document.getElementById("recipeModal").style.display = "block";
+        // Display ingredients
+        const ingList = document.getElementById("modalIngredients");
+        ingList.innerHTML = "";
+        if (recipe.ingredients && recipe.ingredients.length > 0) {
+            recipe.ingredients.forEach(i => {
+                const li = document.createElement("li");
+                li.textContent = `${i.amount} ${i.unit} ${i.name}`;
+                ingList.appendChild(li);
+            });
+        }
+
+        // Display instructions
+        const instructionsList = document.getElementById("modalInstructions");
+        const instructionsSection = document.getElementById("instructionsSection");
+        instructionsList.innerHTML = "";
+
+        if (recipe.instructions && recipe.instructions.length > 0) {
+            instructionsSection.style.display = "block";
+            recipe.instructions.forEach(instruction => {
+                const li = document.createElement("li");
+                li.textContent = instruction.step;
+                instructionsList.appendChild(li);
+            });
+        } else {
+            // Show fallback message if no instructions
+            instructionsList.innerHTML = "";
+            const noInstructions = document.createElement("p");
+            noInstructions.textContent = "No instructions available for this recipe.";
+            noInstructions.style.color = "#6b7280";
+            noInstructions.style.fontStyle = "italic";
+            noInstructions.style.margin = "10px 0";
+            instructionsSection.innerHTML = "<h3>Instructions</h3>";
+            instructionsSection.appendChild(noInstructions);
+            instructionsSection.style.display = "block";
+        }
+
+        // Display source URL
+        const sourceSection = document.getElementById("sourceSection");
+        const sourceLink = document.getElementById("modalSourceUrl");
+
+        if (recipe.sourceUrl && recipe.sourceUrl !== null && recipe.sourceUrl !== "") {
+            sourceLink.href = recipe.sourceUrl;
+            sourceSection.style.display = "block";
+        } else {
+            sourceSection.style.display = "none";
+        }
+
+        document.getElementById("recipeModal").style.display = "flex";
 
         // Koble "Choose This Recipe"-knappen
         document.getElementById("chooseRecipeBtn").onclick = () => chooseRecipe(recipe);
@@ -366,11 +433,125 @@
         document.body.style.overflow = 'auto';
     }
 
-    function chooseRecipe(recipe) {
+    // Close modal when clicking outside content
+    document.getElementById("recipeModal").addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeRecipeModal();
+        }
+    });
+
+    async function chooseRecipe(recipe) {
         console.log("Recipe chosen:", recipe);
-        // TODO: Send til backend for å trekke ingredienser og oppdatere kcal
-        closeRecipeModal();
+        console.log("Nutrition data:", {
+            calories: recipe.calories,
+            protein: recipe.protein,
+            carbs: recipe.carbs,
+            fat: recipe.fat
+        });
+
+        // Get current meal type context
+        const mealType = currentMeal || 'lunch';
+
+        try {
+            const response = await fetch('/MyMeals/LogMeal', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({
+                    recipeId: recipe.id,
+                    mealName: recipe.title,
+                    mealType: mealType,
+                    calories: recipe.calories || 0,
+                    protein: recipe.protein || 0,
+                    carbs: recipe.carbs || 0,
+                    fat: recipe.fat || 0,
+                    servings: 1,
+                    date: currentViewDate.toISOString()
+                })
+            });
+
+            console.log("Response status:", response.status);
+            const result = await response.json();
+            console.log("Server response:", result);
+
+            if (result.success) {
+                console.log("Updating display with dailyTotals:", result.dailyTotals);
+                // Update UI with new daily totals
+                updateNutritionDisplay(result.dailyTotals);
+
+                // Show success message
+                console.log("Showing toast with message:", result.message);
+                showToast(result.message, 'success');
+
+                // Close modal
+                console.log("Closing modal");
+                closeRecipeModal();
+            } else {
+                console.log("Failed response:", result.message);
+                showToast(result.message || 'Failed to log meal', 'error');
+            }
+        } catch (error) {
+            console.error('Error logging meal:', error);
+            showToast('An error occurred while logging the meal', 'error');
+        }
     }
+
+    // Helper function to update nutrition display
+    function updateNutritionDisplay(dailyTotals) {
+        // Update current values
+        document.querySelector('.nutrition-calories .current').textContent = dailyTotals.calories;
+        const macroItems = document.querySelectorAll('.macro-item');
+        if (macroItems[0]) macroItems[0].querySelector('.current').textContent = dailyTotals.protein + ' g';
+        if (macroItems[1]) macroItems[1].querySelector('.current').textContent = dailyTotals.carbs + ' g';
+        if (macroItems[2]) macroItems[2].querySelector('.current').textContent = dailyTotals.fat + ' g';
+
+        // Update progress bars
+        updateProgressBars(dailyTotals);
+    }
+
+    // Helper to update progress bars
+    function updateProgressBars(totals) {
+        // Get goals from the page (these are rendered by Razor)
+        const goalCalories = @Model.Goals.DailyCalories;
+        const goalProtein = @Model.Goals.Protein;
+        const goalCarbs = @Model.Goals.Carbs;
+        const goalFat = @Model.Goals.Fat;
+
+        // Calculate percentages
+        const caloriesPercent = Math.min(100, Math.round((totals.calories / goalCalories) * 100));
+        const proteinPercent = Math.min(100, Math.round((totals.protein / goalProtein) * 100));
+        const carbsPercent = Math.min(100, Math.round((totals.carbs / goalCarbs) * 100));
+        const fatPercent = Math.min(100, Math.round((totals.fat / goalFat) * 100));
+
+        // Update progress bar widths
+        const caloriesBar = document.querySelector('.progress-fill.calories');
+        const proteinBar = document.querySelector('.progress-fill.protein');
+        const carbsBar = document.querySelector('.progress-fill.carbs');
+        const fatsBar = document.querySelector('.progress-fill.fats');
+
+        if (caloriesBar) {
+            caloriesBar.style.width = caloriesPercent + '%';
+            if (totals.calories > goalCalories) {
+                caloriesBar.classList.add('over-goal');
+            } else {
+                caloriesBar.classList.remove('over-goal');
+            }
+        }
+        if (proteinBar) proteinBar.style.width = proteinPercent + '%';
+        if (carbsBar) carbsBar.style.width = carbsPercent + '%';
+        if (fatsBar) fatsBar.style.width = fatPercent + '%';
+
+        // Update "calories left" text
+        const caloriesLeft = goalCalories - totals.calories;
+        const caloriesLeftElement = document.querySelector('.nutrition-row.small span:last-child');
+        if (caloriesLeftElement) {
+            caloriesLeftElement.textContent = caloriesLeft + ' calories left';
+        }
+    }
+
+    // Toast notification is provided by shared-recipe-card.js
 
 
     document.querySelector(".arrow.right").addEventListener("click", () => {

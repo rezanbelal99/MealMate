@@ -9,6 +9,7 @@ public class MyMealsViewModel
     public List<string> SelectedPreferences { get; set; } = new List<string>();
     public DietaryPreferencesViewModel DietaryPreferences { get; set; } = new DietaryPreferencesViewModel();
     public Dictionary<string, List<RecipeViewModel>>? MealRecommendations { get; set; }
+    public DateTime CurrentDate { get; set; } = DateTime.UtcNow.Date;
 }
 
 

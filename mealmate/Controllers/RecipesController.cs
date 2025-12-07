@@ -15,6 +15,7 @@ namespace mealmate.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ApplicationDbContext _context;
         private readonly IPantryService _pantryService;
+        private readonly IRecipeSaveService _recipeSaveService;
         private readonly ILogger<RecipesController> _logger;
 
         public RecipesController(
@@ -22,12 +23,14 @@ namespace mealmate.Controllers
             UserManager<ApplicationUser> userManager,
             ApplicationDbContext context,
             IPantryService pantryService,
+            IRecipeSaveService recipeSaveService,
             ILogger<RecipesController> logger)
         {
             _spoonacularService = spoonacularService;
             _userManager = userManager;
             _context = context;
             _pantryService = pantryService;
+            _recipeSaveService = recipeSaveService;
             _logger = logger;
         }
 
@@ -84,6 +87,16 @@ namespace mealmate.Controllers
             ViewBag.UserAllergies = user?.DietaryPreferences?.Allergies?.Select(a => a.Name).ToList() ?? new List<string>();
             ViewBag.UserDislikedIngredients = user?.DietaryPreferences?.DislikedIngredients?.Select(d => d.Name).ToList() ?? new List<string>();
 
+            // Check saved status for each recipe
+            var userId = _userManager.GetUserId(User);
+            if (!string.IsNullOrEmpty(userId))
+            {
+                foreach (var recipe in recipesViewModel.Recipes)
+                {
+                    recipe.IsSaved = await _recipeSaveService.IsRecipeSavedAsync(userId, recipe.Id);
+                }
+            }
+
             return View(recipesViewModel);
         }
 
@@ -94,6 +107,17 @@ namespace mealmate.Controllers
             try
             {
                 var recipesViewModel = await _spoonacularService.SearchRecipesAsync(filters, 0, 12);
+
+                // Check saved status for each recipe
+                var userId = _userManager.GetUserId(User);
+                if (!string.IsNullOrEmpty(userId))
+                {
+                    foreach (var recipe in recipesViewModel.Recipes)
+                    {
+                        recipe.IsSaved = await _recipeSaveService.IsRecipeSavedAsync(userId, recipe.Id);
+                    }
+                }
+
                 return Json(new { success = true, data = recipesViewModel });
             }
             catch (Exception ex)
@@ -116,7 +140,15 @@ namespace mealmate.Controllers
                     return Json(new { success = false, message = "Recipe not found" });
                 }
 
-                return Json(new { success = true, data = recipeDetail });
+                // Check if recipe is saved
+                var userId = _userManager.GetUserId(User);
+                var isSaved = false;
+                if (!string.IsNullOrEmpty(userId))
+                {
+                    isSaved = await _recipeSaveService.IsRecipeSavedAsync(userId, id);
+                }
+
+                return Json(new { success = true, data = recipeDetail, isSaved });
             }
             catch (Exception ex)
             {

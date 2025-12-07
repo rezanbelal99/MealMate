@@ -19,6 +19,9 @@ namespace mealmate.ViewModels
         public int ReadyInMinutes { get; set; }
         public int Servings { get; set; }
         public int Calories { get; set; }
+        public int Protein { get; set; }
+        public int Carbs { get; set; }
+        public int Fat { get; set; }
         public List<string> DietsLabels { get; set; } = new List<string>();
         public string Difficulty { get; set; } // Easy, Medium, Hard
         public bool Vegetarian { get; set; }
@@ -33,6 +36,9 @@ namespace mealmate.ViewModels
         public List<string> MissingIngredients { get; set; } = new List<string>();
         public int MissingIngredientsCount { get; set; }
         public string MealType { get; set; } = "";
+
+        // Save recipe property
+        public bool IsSaved { get; set; }
     }
 
     public class RecipeFilterViewModel

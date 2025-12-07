@@ -21,6 +21,8 @@ public class MyMealsController : Controller
     private readonly IPantryService _pantryService;
     private readonly ISpoonacularService _spoonacularService;
     private readonly IRecipeRecommendationService _recommendationService;
+    private readonly IRecipeSaveService _recipeSaveService;
+    private readonly IMealService _mealService;
     private ILogger<MyMealsController> _logger;
 
     public MyMealsController(
@@ -29,6 +31,8 @@ public class MyMealsController : Controller
         IPantryService pantryService,
         ISpoonacularService spoonacularService,
         IRecipeRecommendationService recommendationService,
+        IRecipeSaveService recipeSaveService,
+        IMealService mealService,
         ILogger<MyMealsController> logger)
     {
         _context = context;
@@ -36,15 +40,20 @@ public class MyMealsController : Controller
         _pantryService = pantryService;
         _spoonacularService = spoonacularService;
         _recommendationService = recommendationService;
+        _recipeSaveService = recipeSaveService;
+        _mealService = mealService;
         _logger = logger;
     }
 
     // GET: MyMeals
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index([FromQuery] DateTime? date)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
             return RedirectToAction("Login", "Account");
+
+        // Use provided date or default to today
+        var selectedDate = date?.Date ?? DateTime.UtcNow.Date;
 
         // Fetch nutrition goals or use default
         var goals = await _context.NutritionGoals
@@ -83,12 +92,10 @@ public class MyMealsController : Controller
 
         // SelectedPreferences
         var selectedPreferences = dietaryPrefs?.Preferences ?? new List<string>();
-        
-        // Simulated current intake
-        var currentCalories = 1420;
-        var currentProtein = 85;
-        var currentCarbs = 140;
-        var currentFat = 45;
+
+        // Calculate current intake from logged meals for selected date
+        var (currentCalories, currentProtein, currentCarbs, currentFat) =
+            await _mealService.GetDailyNutritionAsync(user.Id, selectedDate);
 
         var viewModel = new MyMealsViewModel
         {
@@ -111,8 +118,11 @@ public class MyMealsController : Controller
             {
                 SelectedPreferences = selectedPreferences,
                 Allergies = allergyNames
-            }
+            },
+            CurrentDate = selectedDate
         };
+
+        ViewBag.ShowMissingInfo = true; // For shared recipe card partial
 
         return View(viewModel);
     }
@@ -239,6 +249,18 @@ public class MyMealsController : Controller
                         .Select(i => i.Name)
                         .ToList();
 
+                    // Populate macro nutrition data from Nutrition.Nutrients
+                    if (fullRecipe.Nutrition?.Nutrients != null)
+                    {
+                        var proteinNutrient = fullRecipe.Nutrition.Nutrients.FirstOrDefault(n => n.Name == "Protein");
+                        var carbsNutrient = fullRecipe.Nutrition.Nutrients.FirstOrDefault(n => n.Name == "Carbohydrates");
+                        var fatNutrient = fullRecipe.Nutrition.Nutrients.FirstOrDefault(n => n.Name == "Fat");
+
+                        recipe.Protein = proteinNutrient != null ? (int)proteinNutrient.Amount : 0;
+                        recipe.Carbs = carbsNutrient != null ? (int)carbsNutrient.Amount : 0;
+                        recipe.Fat = fatNutrient != null ? (int)fatNutrient.Amount : 0;
+                    }
+
                     // Structured data with quantities for matching
                     var recipeIngredients = fullRecipe.ExtendedIngredients
                         .Select(i => new RecipeIngredient
@@ -278,7 +300,13 @@ public class MyMealsController : Controller
 
             _logger.LogInformation($"After filtering: {filteredRecipes.Count} recipes with ≤2 missing ingredients");
 
-            // 11. Return success response
+            // 11. Check saved status for each recipe
+            foreach (var recipe in filteredRecipes)
+            {
+                recipe.IsSaved = await _recipeSaveService.IsRecipeSavedAsync(user.Id, recipe.Id);
+            }
+
+            // 12. Return success response
             return Ok(new { success = true, recipes = filteredRecipes });
         }
         catch (Exception ex)
@@ -308,7 +336,13 @@ public class MyMealsController : Controller
             Summary = fullRecipe.Summary,
             Image = fullRecipe.Image,
             ReadyInMinutes = fullRecipe.ReadyInMinutes,
+            Servings = fullRecipe.Servings,
             Calories = fullRecipe.Calories,
+            Protein = fullRecipe.Protein,
+            Carbs = fullRecipe.Carbs,
+            Fat = fullRecipe.Fat,
+            SourceUrl = fullRecipe.SourceUrl,
+            Instructions = fullRecipe.Instructions,
             Ingredients = fullRecipe.Ingredients?.Select(i => new IngredientViewModel
             {
                 Name = i.Name,
@@ -316,8 +350,8 @@ public class MyMealsController : Controller
                 Unit = i.Unit,
                 Image = i.Image
             }).ToList() ?? new List<IngredientViewModel>(),
-            
-            
+
+
         };
 
         return Json(new { success = true, recipe = recipeVm });
@@ -395,4 +429,146 @@ public class MyMealsController : Controller
             return Json(new { success = false, message = ex.Message });
         }
     }
+
+    [HttpPost("MyMeals/LogMeal")]
+    public async Task<IActionResult> LogMeal([FromBody] LogMealRequest request)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return Json(new { success = false, message = "User not logged in" });
+
+            // Validate input
+            if (request.RecipeId <= 0 || string.IsNullOrEmpty(request.MealName))
+                return Json(new { success = false, message = "Invalid meal data" });
+
+            // Log the meal
+            var meal = await _mealService.LogMealAsync(
+                userId: user.Id,
+                spoonacularRecipeId: request.RecipeId,
+                mealName: request.MealName,
+                mealType: request.MealType,
+                calories: request.Calories,
+                protein: request.Protein,
+                carbs: request.Carbs,
+                fat: request.Fat,
+                servings: request.Servings,
+                cookedAt: request.Date ?? DateTime.UtcNow
+            );
+
+            // Calculate updated daily totals
+            var date = request.Date ?? DateTime.UtcNow;
+            var (totalCalories, totalProtein, totalCarbs, totalFat) =
+                await _mealService.GetDailyNutritionAsync(user.Id, date.Date);
+
+            return Json(new
+            {
+                success = true,
+                message = $"Logged {request.MealName}!",
+                mealId = meal.Id,
+                dailyTotals = new
+                {
+                    calories = totalCalories,
+                    protein = totalProtein,
+                    carbs = totalCarbs,
+                    fat = totalFat
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error logging meal");
+            return Json(new { success = false, message = "Failed to log meal" });
+        }
+    }
+
+    [HttpPost("MyMeals/DeleteMeal")]
+    public async Task<IActionResult> DeleteMeal([FromBody] DeleteMealRequest request)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return Json(new { success = false, message = "User not logged in" });
+
+            var deleted = await _mealService.DeleteMealAsync(request.MealId, user.Id);
+
+            if (!deleted)
+                return Json(new { success = false, message = "Meal not found" });
+
+            // Calculate updated daily totals
+            var date = request.Date ?? DateTime.UtcNow;
+            var (totalCalories, totalProtein, totalCarbs, totalFat) =
+                await _mealService.GetDailyNutritionAsync(user.Id, date.Date);
+
+            return Json(new
+            {
+                success = true,
+                message = "Meal removed",
+                dailyTotals = new
+                {
+                    calories = totalCalories,
+                    protein = totalProtein,
+                    carbs = totalCarbs,
+                    fat = totalFat
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting meal");
+            return Json(new { success = false, message = "Failed to delete meal" });
+        }
+    }
+
+    [HttpGet("MyMeals/GetDailyNutrition")]
+    public async Task<IActionResult> GetDailyNutrition([FromQuery] DateTime? date)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return Json(new { success = false, message = "User not logged in" });
+
+            var targetDate = date ?? DateTime.UtcNow;
+            var (calories, protein, carbs, fat) =
+                await _mealService.GetDailyNutritionAsync(user.Id, targetDate.Date);
+
+            return Json(new
+            {
+                success = true,
+                date = targetDate.Date.ToString("yyyy-MM-dd"),
+                calories = calories,
+                protein = protein,
+                carbs = carbs,
+                fat = fat
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting daily nutrition");
+            return Json(new { success = false, message = "Failed to get nutrition data" });
+        }
+    }
+}
+
+// Request DTOs
+public class LogMealRequest
+{
+    public int RecipeId { get; set; }
+    public string MealName { get; set; } = "";
+    public string MealType { get; set; } = "";
+    public decimal Calories { get; set; }
+    public decimal Protein { get; set; }
+    public decimal Carbs { get; set; }
+    public decimal Fat { get; set; }
+    public int Servings { get; set; } = 1;
+    public DateTime? Date { get; set; }
+}
+
+public class DeleteMealRequest
+{
+    public int MealId { get; set; }
+    public DateTime? Date { get; set; }
 }

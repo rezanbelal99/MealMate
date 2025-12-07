@@ -70,5 +70,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         // Add index on Email for better query performance
         modelBuilder.Entity<ApplicationUser>()
             .HasIndex(u => u.Email);
+
+        // Add unique constraint on SavedRecipe to prevent duplicate saves
+        modelBuilder.Entity<SavedRecipe>()
+            .HasIndex(sr => new { sr.UserId, sr.SpoonacularRecipeId })
+            .IsUnique();
     }
 }

@@ -313,8 +313,17 @@ namespace mealmate.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("Calories")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Carbs")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("CookedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("Fat")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("MealName")
                         .IsRequired()
@@ -329,10 +338,16 @@ namespace mealmate.Data.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("Protein")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("Rating")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("RecipeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Servings")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("UserId")
@@ -423,6 +438,12 @@ namespace mealmate.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("Calories")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Carbs")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("CookTime")
                         .HasColumnType("INTEGER");
 
@@ -436,6 +457,9 @@ namespace mealmate.Data.Migrations
                     b.Property<string>("Difficulty")
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("Fat")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(500)
@@ -451,6 +475,9 @@ namespace mealmate.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("Protein")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("SpoonacularId")
                         .HasColumnType("INTEGER");
@@ -505,7 +532,8 @@ namespace mealmate.Data.Migrations
 
                     b.HasIndex("RecipeId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "SpoonacularRecipeId")
+                        .IsUnique();
 
                     b.ToTable("SavedRecipes");
                 });

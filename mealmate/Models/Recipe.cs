@@ -33,6 +33,12 @@ namespace mealmate.Models
 
         public int? SpoonacularId { get; set; }
 
+        // Cached nutrition data from Spoonacular
+        public int? Calories { get; set; }
+        public int? Protein { get; set; }
+        public int? Carbs { get; set; }
+        public int? Fat { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime? UpdatedAt { get; set; }
