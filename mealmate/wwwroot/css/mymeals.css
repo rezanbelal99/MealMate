@@ -309,7 +309,7 @@ body {
     gap: 32px ;
 }
 
-.recipe-card {
+.meals-container .recipe-card {
     background: white;
     border-radius: 18px ;
     overflow: hidden;
@@ -317,11 +317,11 @@ body {
     box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     transition: 0.2s;
 }
-.recipe-card:hover {
+.meals-container .recipe-card:hover {
     transform: translateY(-3px) scale(1.05);
 }
 
-.recipe-card img {
+.meals-container .recipe-card img {
     width: 100%;
     height: 240px ;
     object-fit: cover;
@@ -356,7 +356,7 @@ body {
     color: #6b7280;
 }
 
-.recipe-info button {
+.recipe-info button:not(.btn-view-recipe) {
     width: 100%;
     background: transparent;
     color: #f97316;
@@ -366,7 +366,7 @@ body {
     cursor: pointer;
     font-weight: 500;
 }
-.recipe-info button:hover {
+.recipe-info button:not(.btn-view-recipe):hover {
     background: #f97316;
     color: white;
 }

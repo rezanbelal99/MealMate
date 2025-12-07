@@ -629,7 +629,7 @@
     color: #c62828;
 }
 
-.btn-view-recipe {
+.recipe-footer .btn-view-recipe {
     padding: 0.75rem 1.5rem;
     background: #4CAF50;
     color: white;
@@ -646,21 +646,21 @@
     box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
 }
 
-.btn-view-recipe:hover {
+.recipe-footer .btn-view-recipe:hover {
     background: #45a049;
     transform: translateY(-5px) scale(1.05);
     box-shadow: 0 8px 20px rgba(76, 175, 80, 0.5);
 }
 
-.btn-view-recipe i {
+.recipe-footer .btn-view-recipe i {
     transition: transform 0.6s ease;
 }
 
-.btn-view-recipe:hover i {
+.recipe-footer .btn-view-recipe:hover i {
     transform: rotate(360deg);
 }
 
-.btn-view-recipe:active {
+.recipe-footer .btn-view-recipe:active {
     transform: translateY(-2px) scale(1.02);
 }
 
@@ -1170,7 +1170,7 @@
         font-size: 1rem;
     }
 
-    .btn-view-recipe {
+    .recipe-footer .btn-view-recipe {
         padding: 0.6rem 1.2rem;
         font-size: 0.9rem;
     }

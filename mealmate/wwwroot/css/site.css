@@ -1415,7 +1415,6 @@ html, body {
 
 /* Main Content Grid */
 .main-content-grid {
-    display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 2rem;
 }
