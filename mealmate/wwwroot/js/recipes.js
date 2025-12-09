@@ -6,8 +6,14 @@ const basicSeasonings = ['salt', 'black pepper', 'chili powder'];
 
 function initializeFiltersWithUserPreferences() {
     const mealCalories = Math.floor(userCalories / 3);
-    document.getElementById('caloriesRange').value = mealCalories + 200;
+    const caloriesSlider = document.getElementById('caloriesRange');
+    caloriesSlider.value = mealCalories + 200;
     document.getElementById('caloriesValue').textContent = (mealCalories + 200) + ' cal';
+    updateSliderBackground(caloriesSlider);
+
+    // Initialize cooking time slider background
+    const cookingTimeSlider = document.getElementById('cookingTimeRange');
+    updateSliderBackground(cookingTimeSlider);
 
     const checkboxes = document.querySelectorAll('.dietary-checkbox');
     checkboxes.forEach(checkbox => {
@@ -30,20 +36,26 @@ function initializeFiltersWithUserPreferences() {
     updateFilterBadgeCount();
 }
 
+// Update slider background gradient
+function updateSliderBackground(slider) {
+    const value = slider.value;
+    const min = slider.min;
+    const max = slider.max;
+    const percentage = (value - min) / (max - min) * 100;
+    slider.style.background = `linear-gradient(to right, #4CAF50 0%, #4CAF50 ${percentage}%, #e0e0e0 ${percentage}%, #e0e0e0 100%)`;
+}
+
+// Range slider updates
 document.getElementById('caloriesRange').addEventListener('input', function(e) {
     const value = e.target.value;
     document.getElementById('caloriesValue').textContent = value + ' cal';
-
-    const percentage = (value - e.target.min) / (e.target.max - e.target.min) * 100;
-    e.target.style.background = `linear-gradient(to right, #4CAF50 0%, #4CAF50 ${percentage}%, #e0e0e0 ${percentage}%, #e0e0e0 100%)`;
+    updateSliderBackground(e.target);
 });
 
 document.getElementById('cookingTimeRange').addEventListener('input', function(e) {
     const value = e.target.value;
     document.getElementById('cookingTimeValue').textContent = value + ' min';
-
-    const percentage = (value - e.target.min) / (e.target.max - e.target.min) * 100;
-    e.target.style.background = `linear-gradient(to right, #4CAF50 0%, #4CAF50 ${percentage}%, #e0e0e0 ${percentage}%, #e0e0e0 100%)`;
+    updateSliderBackground(e.target);
 });
 
 document.getElementById('toggleFilters').addEventListener('click', function() {
@@ -184,10 +196,16 @@ async function importFromPantry() {
 function clearAllFilters() {
     document.getElementById('searchQuery').value = '';
 
-    document.getElementById('caloriesRange').value = 1000;
+    // Reset sliders
+    const caloriesSlider = document.getElementById('caloriesRange');
+    caloriesSlider.value = 1000;
     document.getElementById('caloriesValue').textContent = '1000 cal';
-    document.getElementById('cookingTimeRange').value = 55;
+    updateSliderBackground(caloriesSlider);
+
+    const cookingTimeSlider = document.getElementById('cookingTimeRange');
+    cookingTimeSlider.value = 55;
     document.getElementById('cookingTimeValue').textContent = '55 min';
+    updateSliderBackground(cookingTimeSlider);
 
     document.getElementById('difficultyLevel').value = '';
 
