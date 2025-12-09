@@ -24,7 +24,6 @@ namespace mealmate.Controllers
             _signInManager = signInManager;
         }
 
-        // GET: Settings
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);
@@ -128,7 +127,6 @@ namespace mealmate.Controllers
             var firstName = parts.Length > 0 ? parts[0] : string.Empty;
             var lastName  = parts.Length > 1 ? string.Join(' ', parts.Skip(1)) : string.Empty;
 
-            // Set default avatar if not selected
             if (string.IsNullOrWhiteSpace(model.ProfilePicture))
             {
                 model.ProfilePicture = user.ProfilePicture ?? "avatar1";
@@ -225,7 +223,6 @@ namespace mealmate.Controllers
             return Json(new { dailyCalories, protein, carbs, fat });
         }
 
-        // POST: Settings/UpdateNutritionGoals   // restored; expects prefixes in form names
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateNutritionGoals(
@@ -258,7 +255,6 @@ namespace mealmate.Controllers
             user.NutritionGoals.Carbs         = nutritionGoals.Carbs;
             user.NutritionGoals.Fat           = nutritionGoals.Fat;
 
-            // Save all changes in a single transaction through the DbContext
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Nutrition goals updated successfully!";
@@ -293,7 +289,7 @@ namespace mealmate.Controllers
             else
             {
                 user.DietaryPreferences.Preferences = model.SelectedPreferences ?? new List<string>();
-                // Explicitly mark as modified to ensure EF Core tracks the changes
+                
                 _context.Entry(user.DietaryPreferences).State = EntityState.Modified;
             }
 
@@ -323,21 +319,18 @@ namespace mealmate.Controllers
 
             user.UpdatedAt = DateTime.UtcNow;
 
-            // Save all changes in a single transaction through the DbContext
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Dietary preferences updated successfully!";
             return RedirectToAction(nameof(Index));
         }
 
-        // Server-side avatar allow-list (keys, not filenames)
         private bool IsValidAvatar(string? value)
         {
             var allowed = new[] { "avatar1","avatar2","avatar3","avatar4","avatar5","avatar6","avatar7","avatar8" };
             return !string.IsNullOrWhiteSpace(value) && allowed.Contains(value, StringComparer.OrdinalIgnoreCase);
         }
-        
-        //Setting/Security
+
         [HttpPost ("Settings")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
@@ -375,8 +368,7 @@ namespace mealmate.Controllers
 
             return RedirectToAction("Index", new { tab = "security" });
         }
-        
-        //Danger Zone
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteAccount()
@@ -390,9 +382,7 @@ namespace mealmate.Controllers
 
             var pantryItems = _context.PantryItems.Where(p => p.UserId == user.Id);
             _context.PantryItems.RemoveRange(pantryItems);
-
-            /*var recipes = _context.Recipes.Where(r => r.UserId == user.Id);
-            _context.Recipes.RemoveRange(recipes);*/
+            
 
             var result = await _userManager.DeleteAsync(user);
 
