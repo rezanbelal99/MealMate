@@ -34,7 +34,6 @@ namespace mealmate.Controllers
             _logger = logger;
         }
 
-        // GET: Recipes
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.Users
@@ -43,12 +42,10 @@ namespace mealmate.Controllers
                 .Include(u => u.DietaryPreferences).ThenInclude(d => d.DislikedIngredients)
                 .FirstOrDefaultAsync(u => u.Id == _userManager.GetUserId(User));
 
-            // Create default filters based on user preferences
             var filters = new RecipeFilterViewModel();
 
             if (user != null)
             {
-                // Set calorie range based on user's daily calorie goal
                 if (user.NutritionGoals != null && user.NutritionGoals.DailyCalories > 0)
                 {
                     // Assuming each meal should be about 1/3 of daily calories
@@ -56,19 +53,16 @@ namespace mealmate.Controllers
                     filters.MaxCalories = mealCalories + 200; // Allow some flexibility
                 }
 
-                // Add dietary preferences
                 if (user.DietaryPreferences != null && user.DietaryPreferences.Preferences.Any())
                 {
                     filters.DietaryRestrictions = user.DietaryPreferences.Preferences.ToList();
                 }
 
-                // Add allergies to exclude ingredients
                 if (user.DietaryPreferences?.Allergies != null && user.DietaryPreferences.Allergies.Any())
                 {
                     filters.ExcludeIngredients = user.DietaryPreferences.Allergies.Select(a => a.Name).ToList();
                 }
 
-                // Add disliked ingredients to exclude
                 if (user.DietaryPreferences?.DislikedIngredients != null && user.DietaryPreferences.DislikedIngredients.Any())
                 {
                     if (filters.ExcludeIngredients == null)
@@ -78,16 +72,13 @@ namespace mealmate.Controllers
                 }
             }
 
-            // Get initial recipes with default filters
             var recipesViewModel = await _spoonacularService.SearchRecipesAsync(filters, 0, 12);
 
-            // Pass user settings to view for filter initialization
             ViewBag.UserCalories = user?.NutritionGoals?.DailyCalories ?? 2000;
             ViewBag.UserDietaryPreferences = user?.DietaryPreferences?.Preferences ?? new List<string>();
             ViewBag.UserAllergies = user?.DietaryPreferences?.Allergies?.Select(a => a.Name).ToList() ?? new List<string>();
             ViewBag.UserDislikedIngredients = user?.DietaryPreferences?.DislikedIngredients?.Select(d => d.Name).ToList() ?? new List<string>();
 
-            // Check saved status for each recipe
             var userId = _userManager.GetUserId(User);
             if (!string.IsNullOrEmpty(userId))
             {
@@ -100,7 +91,6 @@ namespace mealmate.Controllers
             return View(recipesViewModel);
         }
 
-        // POST: Recipes/Search
         [HttpPost]
         public async Task<IActionResult> Search([FromBody] RecipeFilterViewModel filters)
         {
@@ -108,7 +98,6 @@ namespace mealmate.Controllers
             {
                 var recipesViewModel = await _spoonacularService.SearchRecipesAsync(filters, 0, 12);
 
-                // Check saved status for each recipe
                 var userId = _userManager.GetUserId(User);
                 if (!string.IsNullOrEmpty(userId))
                 {
@@ -127,7 +116,6 @@ namespace mealmate.Controllers
             }
         }
 
-        // GET: Recipes/Details/{id}
         [HttpGet]
         public async Task<IActionResult> GetRecipeDetails(int id)
         {
@@ -140,7 +128,6 @@ namespace mealmate.Controllers
                     return Json(new { success = false, message = "Recipe not found" });
                 }
 
-                // Check if recipe is saved
                 var userId = _userManager.GetUserId(User);
                 var isSaved = false;
                 if (!string.IsNullOrEmpty(userId))
@@ -157,16 +144,11 @@ namespace mealmate.Controllers
             }
         }
 
-        // POST: Recipes/AddToMeal
         [HttpPost]
         public async Task<IActionResult> AddToMeal([FromBody] AddRecipeToMealRequest request)
         {
             try
             {
-                // This is a placeholder for now
-                // You'll need to implement the meal planning feature later
-                // For now, just return success
-
                 _logger.LogInformation($"Recipe {request.RecipeId} added to {request.MealType}");
 
                 return Json(new { success = true, message = $"Recipe added to {request.MealType}!" });
@@ -178,7 +160,6 @@ namespace mealmate.Controllers
             }
         }
 
-        // GET: Recipes/GetPantryItems
         [HttpGet]
         public async Task<IActionResult> GetPantryItems()
         {
@@ -195,7 +176,6 @@ namespace mealmate.Controllers
                 // Always include basic seasonings
                 var basicSeasonings = new[] { "salt", "black pepper", "chili powder" };
 
-                // Get unique ingredient names from pantry and add basic seasonings
                 var ingredients = pantryItems
                     .Select(p => p.Name)
                     .Concat(basicSeasonings)

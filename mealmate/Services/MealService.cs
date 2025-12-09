@@ -40,13 +40,11 @@ namespace mealmate.Services
         {
             try
             {
-                // Find or create Recipe record
                 var recipe = await _context.Recipes
                     .FirstOrDefaultAsync(r => r.SpoonacularId == spoonacularRecipeId);
 
                 if (recipe == null)
                 {
-                    // Fetch recipe details to get CookTime
                     var recipeDetails = await _spoonacularService.GetRecipeDetailsAsync(spoonacularRecipeId);
                     var cookTime = recipeDetails?.ReadyInMinutes ?? 0;
 
@@ -80,7 +78,6 @@ namespace mealmate.Services
                     }
                 }
 
-                // Create Meal record
                 var meal = new Meal
                 {
                     UserId = userId,
@@ -219,14 +216,10 @@ namespace mealmate.Services
             }
         }
 
-        /// <summary>
-        /// Deducts ingredients from user's pantry when a meal is logged
-        /// </summary>
         private async Task DeductPantryIngredientsAsync(string userId, int spoonacularRecipeId, int servings)
         {
             try
             {
-                // 1. Fetch recipe details from Spoonacular API
                 var recipeDetails = await _spoonacularService.GetRecipeDetailsAsync(spoonacularRecipeId);
                 if (recipeDetails == null || recipeDetails.Ingredients == null || !recipeDetails.Ingredients.Any())
                 {
@@ -234,7 +227,6 @@ namespace mealmate.Services
                     return;
                 }
 
-                // 2. Get user's pantry items
                 var pantryItems = await _pantryService.GetItemsByUserAndTypeAsync(userId, PantryItemType.Pantry);
                 var fridgeItems = await _pantryService.GetItemsByUserAndTypeAsync(userId, PantryItemType.Fridge);
                 var allPantryItems = pantryItems.Concat(fridgeItems).ToList();
@@ -247,7 +239,6 @@ namespace mealmate.Services
 
                 int itemsDeducted = 0;
 
-                // 3. For each recipe ingredient, find matching pantry item and deduct
                 foreach (var ingredient in recipeDetails.Ingredients)
                 {
                     // Find matching pantry item (case-insensitive substring matching)
@@ -312,7 +303,7 @@ namespace mealmate.Services
         }
 
         /// <summary>
-        /// Simple unit similarity check (e.g., "cup" ~ "cups", "oz" ~ "ounce")
+        /// Simple unit similarity check ("cup" ~ "cups", "oz" ~ "ounce")
         /// </summary>
         private bool AreSimilarUnits(string unit1, string unit2)
         {
@@ -357,9 +348,6 @@ namespace mealmate.Services
             return false;
         }
 
-        /// <summary>
-        /// Calculates recipe difficulty based on cook time
-        /// </summary>
         private string CalculateDifficulty(int cookTimeMinutes)
         {
             if (cookTimeMinutes <= 20) return "Easy";
