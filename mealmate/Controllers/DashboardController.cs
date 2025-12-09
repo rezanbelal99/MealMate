@@ -44,7 +44,6 @@ namespace mealmate.Controllers
             var userId = user.Id;
             var weekAgo = DateTime.UtcNow.AddDays(-7);
 
-            // Get statistics
             var fridgeItemsCount = await _context.PantryItems
                 .CountAsync(p => p.UserId == userId && p.Type == PantryItemType.Fridge);
 
@@ -57,7 +56,6 @@ namespace mealmate.Controllers
             var cookedThisWeek = await _context.Meals
                 .CountAsync(m => m.UserId == userId && m.CookedAt >= weekAgo);
 
-            // Get low stock items (quantity <= 5)
             var lowStockItemsData = await _context.PantryItems
                 .Where(p => p.UserId == userId && p.Quantity <= 5)
                 .OrderBy(p => p.Quantity)
@@ -72,18 +70,15 @@ namespace mealmate.Controllers
                 StockPercentage = (int)((p.Quantity / 10.0) * 100) // Assuming max of 10 for percentage calculation
             }).ToList();
 
-            // Get user's ingredients for recipe recommendations
             var userIngredients = await _context.PantryItems
                 .Where(p => p.UserId == userId)
                 .Select(p => p.Name)
                 .ToListAsync();
 
-            // Get user's dietary preferences
             var dietaryPreferences = await _context.DietaryPreferences
                 .Where(d => d.ApplicationUserId == userId)
                 .FirstOrDefaultAsync();
 
-            // Get recommended recipes based on user's ingredients and dietary preferences
             var recommendedRecipes = new List<mealmate.Models.ViewModels.RecipeCardViewModel>();
             try
             {
@@ -110,7 +105,6 @@ namespace mealmate.Controllers
                 _logger.LogError(ex, "Error fetching recommended recipes");
             }
 
-            // Get latest saved recipes
             var latestSavedRecipes = new List<mealmate.ViewModels.RecipeCardViewModel>();
             try
             {
@@ -221,52 +215,6 @@ namespace mealmate.Controllers
                 _ => "🥫" // Default icon for unmatched items
             };
         }
-/*
-        // TODO: Replace with actual database queries
-        private List<RecipeCardViewModel> GetSampleRecipes()
-        {
-            return new List<RecipeCardViewModel>
-            {
-                new RecipeCardViewModel
-                {
-                    Name = "Creamy Pasta Carbonara",
-                    ImageUrl = "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=400",
-                    CookTime = 25,
-                    Difficulty = "Medium",
-                    MatchPercentage = 85,
-                    MissingIngredients = 1
-                },
-                new RecipeCardViewModel
-                {
-                    Name = "Chicken Stir Fry",
-                    ImageUrl = "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400",
-                    CookTime = 20,
-                    Difficulty = "Easy",
-                    MatchPercentage = 100,
-                    MissingIngredients = 0
-                },
-                new RecipeCardViewModel
-                {
-                    Name = "Vegetable Curry",
-                    ImageUrl = "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400",
-                    CookTime = 35,
-                    Difficulty = "Medium",
-                    MatchPercentage = 85,
-                    MissingIngredients = 2
-                }
-            };
-        }
-
-        private List<LowStockItemViewModel> GetSampleLowStockItems()
-        {
-            return new List<LowStockItemViewModel>
-            {
-                new LowStockItemViewModel { Name = "Milk", Icon = "🥛", Quantity = "0.5 liters", StockPercentage = 30 },
-                new LowStockItemViewModel { Name = "Eggs", Icon = "🥚", Quantity = "2 pieces", StockPercentage = 20 },
-                new LowStockItemViewModel { Name = "Rice", Icon = "🍚", Quantity = "200 grams", StockPercentage = 25 }
-            };
-        }
-
-    */
+        
     }
 }

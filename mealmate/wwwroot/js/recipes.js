@@ -1,19 +1,14 @@
-// Recipes Page JavaScript
-
 let currentRecipeId = null;
 let includeIngredients = [];
 let excludeIngredients = [];
 let currentFilters = {};
 const basicSeasonings = ['salt', 'black pepper', 'chili powder'];
 
-// Initialize filters with user preferences
 function initializeFiltersWithUserPreferences() {
-    // Set calories slider to user's meal calorie goal
     const mealCalories = Math.floor(userCalories / 3);
     document.getElementById('caloriesRange').value = mealCalories + 200;
     document.getElementById('caloriesValue').textContent = (mealCalories + 200) + ' cal';
 
-    // Check dietary preference checkboxes
     const checkboxes = document.querySelectorAll('.dietary-checkbox');
     checkboxes.forEach(checkbox => {
         const value = checkbox.value.toLowerCase();
@@ -22,28 +17,23 @@ function initializeFiltersWithUserPreferences() {
         }
     });
 
-    // Add user allergies to exclude ingredients
     if (userAllergies && userAllergies.length > 0) {
         excludeIngredients = [...userAllergies];
         renderExcludeIngredientsTags();
     }
 
-    // Add user disliked ingredients to exclude
     if (userDislikedIngredients && userDislikedIngredients.length > 0) {
         excludeIngredients = [...new Set([...excludeIngredients, ...userDislikedIngredients])];
         renderExcludeIngredientsTags();
     }
 
-    // Update filter badge count
     updateFilterBadgeCount();
 }
 
-// Range slider updates
 document.getElementById('caloriesRange').addEventListener('input', function(e) {
     const value = e.target.value;
     document.getElementById('caloriesValue').textContent = value + ' cal';
 
-    // Update slider background
     const percentage = (value - e.target.min) / (e.target.max - e.target.min) * 100;
     e.target.style.background = `linear-gradient(to right, #4CAF50 0%, #4CAF50 ${percentage}%, #e0e0e0 ${percentage}%, #e0e0e0 100%)`;
 });
@@ -52,12 +42,10 @@ document.getElementById('cookingTimeRange').addEventListener('input', function(e
     const value = e.target.value;
     document.getElementById('cookingTimeValue').textContent = value + ' min';
 
-    // Update slider background
     const percentage = (value - e.target.min) / (e.target.max - e.target.min) * 100;
     e.target.style.background = `linear-gradient(to right, #4CAF50 0%, #4CAF50 ${percentage}%, #e0e0e0 ${percentage}%, #e0e0e0 100%)`;
 });
 
-// Toggle filters sidebar
 document.getElementById('toggleFilters').addEventListener('click', function() {
     const sidebar = document.getElementById('filtersSidebar');
     sidebar.classList.toggle('hidden');
@@ -69,7 +57,6 @@ document.getElementById('toggleFilters').addEventListener('click', function() {
     }
 });
 
-// Add include ingredient
 function addIncludeIngredient() {
     const input = document.getElementById('includeIngredientInput');
     const value = input.value.trim();
@@ -82,7 +69,6 @@ function addIncludeIngredient() {
     }
 }
 
-// Add exclude ingredient
 function addExcludeIngredient() {
     const input = document.getElementById('excludeIngredientInput');
     const value = input.value.trim();
@@ -95,7 +81,6 @@ function addExcludeIngredient() {
     }
 }
 
-// Allow Enter key to add ingredients
 document.getElementById('includeIngredientInput').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') {
         e.preventDefault();
@@ -110,7 +95,6 @@ document.getElementById('excludeIngredientInput').addEventListener('keypress', f
     }
 });
 
-// Render include ingredients tags
 function renderIncludeIngredientsTags() {
     const container = document.getElementById('includeIngredientsTags');
     container.innerHTML = '';
@@ -126,7 +110,6 @@ function renderIncludeIngredientsTags() {
     });
 }
 
-// Render exclude ingredients tags
 function renderExcludeIngredientsTags() {
     const container = document.getElementById('excludeIngredientsTags');
     container.innerHTML = '';
@@ -142,27 +125,23 @@ function renderExcludeIngredientsTags() {
     });
 }
 
-// Remove include ingredient
 function removeIncludeIngredient(ingredient) {
     includeIngredients = includeIngredients.filter(i => i !== ingredient);
     renderIncludeIngredientsTags();
     applyFilters();
 }
 
-// Remove exclude ingredient
 function removeExcludeIngredient(ingredient) {
     excludeIngredients = excludeIngredients.filter(i => i !== ingredient);
     renderExcludeIngredientsTags();
     applyFilters();
 }
 
-// Import ingredients from pantry
 async function importFromPantry() {
     try {
         const button = event.target.closest('.btn-import-pantry');
         const originalContent = button.innerHTML;
 
-        // Show loading state
         button.disabled = true;
         button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
 
@@ -170,7 +149,6 @@ async function importFromPantry() {
         const result = await response.json();
 
         if (result.success && result.data) {
-            // Add pantry items to include ingredients (avoid duplicates)
             result.data.forEach(ingredient => {
                 if (!includeIngredients.includes(ingredient)) {
                     includeIngredients.push(ingredient);
@@ -180,7 +158,6 @@ async function importFromPantry() {
             renderIncludeIngredientsTags();
             applyFilters();
 
-            // Show success message briefly
             button.innerHTML = '<i class="fas fa-check"></i> Imported!';
             button.style.background = '#2e7d32';
 
@@ -204,56 +181,43 @@ async function importFromPantry() {
     }
 }
 
-// Clear all filters
 function clearAllFilters() {
-    // Reset search
     document.getElementById('searchQuery').value = '';
 
-    // Reset sliders
     document.getElementById('caloriesRange').value = 1000;
     document.getElementById('caloriesValue').textContent = '1000 cal';
     document.getElementById('cookingTimeRange').value = 55;
     document.getElementById('cookingTimeValue').textContent = '55 min';
 
-    // Reset difficulty
     document.getElementById('difficultyLevel').value = '';
 
-    // Uncheck all dietary restrictions
     document.querySelectorAll('.dietary-checkbox').forEach(checkbox => {
         checkbox.checked = false;
     });
 
-    // Clear ingredients
     includeIngredients = [];
     excludeIngredients = [];
     renderIncludeIngredientsTags();
     renderExcludeIngredientsTags();
 
-    // Reset sort
     document.getElementById('sortBy').value = 'popularity';
 
-    // Apply filters
     applyFilters();
 }
 
-// Get active filters count
 function getActiveFiltersCount() {
     let count = 0;
 
-    // Count dietary restrictions
     document.querySelectorAll('.dietary-checkbox:checked').forEach(() => count++);
 
-    // Count ingredients
     count += includeIngredients.length;
     count += excludeIngredients.length;
 
-    // Count if search is active
     if (document.getElementById('searchQuery').value.trim()) count++;
 
     return count;
 }
 
-// Update filter badge count
 function updateFilterBadgeCount() {
     const count = getActiveFiltersCount();
     const badge = document.querySelector('.filter-badge');
@@ -262,7 +226,6 @@ function updateFilterBadgeCount() {
     }
 }
 
-// Apply filters
 function applyFilters() {
     const filters = {
         searchQuery: document.getElementById('searchQuery').value.trim(),
@@ -275,7 +238,6 @@ function applyFilters() {
         sortBy: document.getElementById('sortBy').value
     };
 
-    // Get selected dietary restrictions
     document.querySelectorAll('.dietary-checkbox:checked').forEach(checkbox => {
         filters.dietaryRestrictions.push(checkbox.value);
     });
@@ -285,7 +247,6 @@ function applyFilters() {
     updateFilterBadgeCount();
 }
 
-// Debounce function for search input
 let searchTimeout;
 document.getElementById('searchQuery').addEventListener('input', function() {
     clearTimeout(searchTimeout);
@@ -294,26 +255,21 @@ document.getElementById('searchQuery').addEventListener('input', function() {
     }, 500);
 });
 
-// Apply filters when checkboxes change
 document.querySelectorAll('.dietary-checkbox').forEach(checkbox => {
     checkbox.addEventListener('change', applyFilters);
 });
 
-// Apply filters when sliders change (on release)
 document.getElementById('caloriesRange').addEventListener('change', applyFilters);
 document.getElementById('cookingTimeRange').addEventListener('change', applyFilters);
 
-// Apply filters when dropdowns change
 document.getElementById('difficultyLevel').addEventListener('change', applyFilters);
 document.getElementById('sortBy').addEventListener('change', applyFilters);
 
-// Search recipes
 async function searchRecipes(filters) {
     const loadingSpinner = document.getElementById('loadingSpinner');
     const recipesGrid = document.getElementById('recipesGrid');
     const noResults = document.getElementById('noResults');
 
-    // Show loading
     loadingSpinner.style.display = 'flex';
     recipesGrid.style.display = 'none';
     noResults.style.display = 'none';
@@ -342,7 +298,6 @@ async function searchRecipes(filters) {
     }
 }
 
-// Display recipes
 function displayRecipes(data) {
     const recipesGrid = document.getElementById('recipesGrid');
     const noResults = document.getElementById('noResults');
@@ -365,14 +320,12 @@ function displayRecipes(data) {
     });
 }
 
-// Create recipe card using shared function
 function createRecipeCard(recipe) {
     const card = document.createElement('div');
     card.innerHTML = createRecipeCardHtml(recipe);
     return card.firstElementChild;
 }
 
-// Show no results
 function showNoResults() {
     const recipesGrid = document.getElementById('recipesGrid');
     const noResults = document.getElementById('noResults');
@@ -385,13 +338,11 @@ function showNoResults() {
 
 // Note: toggleFavorite removed - now using toggleSaveRecipe from shared-recipe-card.js
 
-// View recipe details
 async function viewRecipeDetails(recipeId) {
     currentRecipeId = recipeId;
     const modal = document.getElementById('recipeDetailModal');
     const modalBody = document.getElementById('modalRecipeBody');
 
-    // Show modal with loading spinner
     modal.classList.add('show');
     modalBody.innerHTML = `
         <div class="loading-spinner">
@@ -415,7 +366,6 @@ async function viewRecipeDetails(recipeId) {
     }
 }
 
-// Display recipe details
 function displayRecipeDetails(recipe) {
     const modalTitle = document.getElementById('modalRecipeTitle');
     const modalBody = document.getElementById('modalRecipeBody');
@@ -522,26 +472,22 @@ function displayRecipeDetails(recipe) {
     `;
 }
 
-// Close recipe modal
 function closeRecipeModal() {
     const modal = document.getElementById('recipeDetailModal');
     modal.classList.remove('show');
     currentRecipeId = null;
 }
 
-// Open add to meal modal
 function openAddToMealModal() {
     const modal = document.getElementById('addToMealModal');
     modal.classList.add('show');
 }
 
-// Close add to meal modal
 function closeAddToMealModal() {
     const modal = document.getElementById('addToMealModal');
     modal.classList.remove('show');
 }
 
-// Add to meal type
 async function addToMealType(mealType) {
     if (!currentRecipeId) return;
 
@@ -561,7 +507,6 @@ async function addToMealType(mealType) {
         const result = await response.json();
 
         if (result.success) {
-            // Show success message
             alert(result.message);
             closeAddToMealModal();
             closeRecipeModal();
@@ -574,7 +519,6 @@ async function addToMealType(mealType) {
     }
 }
 
-// Close modals when clicking outside
 window.onclick = function(event) {
     const recipeModal = document.getElementById('recipeDetailModal');
     const mealModal = document.getElementById('addToMealModal');

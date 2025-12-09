@@ -12,13 +12,10 @@ namespace mealmate.Data
         {
             var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
 
-            // Apply any pending migrations
             await context.Database.MigrateAsync();
 
-            // Seed Roles (if using roles)
             await SeedRoles(roleManager);
 
-            // Seed Admin User
             await SeedAdminUser(userManager);
         }
 
@@ -53,7 +50,7 @@ namespace mealmate.Data
                     BirthDate = new DateTime(1990, 1, 1),
                     Weight = 70,
                     Height = 175,
-                    Gender = "Other"
+                    Gender = "Male"
                 };
 
                 var result = await userManager.CreateAsync(admin, "Admin@123");
