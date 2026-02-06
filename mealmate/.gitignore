@@ -418,4 +418,4 @@ secrets.json
 
 # Custom - Logs
 logs/
-*.log
+*.log*.zip
